@@ -1,0 +1,37 @@
+import { createBrowserRouter, Navigate } from "react-router";
+import { PERMISSIONS } from "@goat2caps/shared";
+import { AuditPage } from "./admin/features/audit/AuditPage.js";
+import { ChangePasswordPage } from "./admin/features/auth/ChangePasswordPage.js";
+import { LoginPage } from "./admin/features/auth/LoginPage.js";
+import { AdminHome } from "./admin/features/home/AdminHome.js";
+import { RolesPage } from "./admin/features/roles/RolesPage.js";
+import { SettingsPage } from "./admin/features/settings/SettingsPage.js";
+import { UsersPage } from "./admin/features/users/UsersPage.js";
+import { AdminShell } from "./admin/layout/AdminShell.js";
+import { RequireAuth, RequirePermission } from "./admin/layout/guards.js";
+import { ComingSoon } from "./store/ComingSoon.js";
+
+export const routes = [
+  { path: "/", element: <ComingSoon /> },
+  { path: "/admin/login", element: <LoginPage /> },
+  {
+    element: <RequireAuth />,
+    children: [
+      { path: "/admin/cambiar-contrasena", element: <ChangePasswordPage /> },
+      {
+        path: "/admin",
+        element: <AdminShell />,
+        children: [
+          { index: true, element: <AdminHome /> },
+          { path: "usuarios", element: <RequirePermission permission={PERMISSIONS.USERS_MANAGE}><UsersPage /></RequirePermission> },
+          { path: "roles", element: <RequirePermission permission={PERMISSIONS.ROLES_MANAGE}><RolesPage /></RequirePermission> },
+          { path: "auditoria", element: <RequirePermission permission={PERMISSIONS.AUDIT_READ}><AuditPage /></RequirePermission> },
+          { path: "configuracion", element: <RequirePermission permission={PERMISSIONS.SETTINGS_MANAGE}><SettingsPage /></RequirePermission> }
+        ]
+      }
+    ]
+  },
+  { path: "*", element: <Navigate to="/" replace /> }
+];
+
+export const createRouter = () => createBrowserRouter(routes);

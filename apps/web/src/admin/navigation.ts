@@ -1,0 +1,22 @@
+import { PERMISSIONS, type Permission } from "@goat2caps/shared";
+
+export interface NavItem {
+  to: string;
+  label: string;
+  permission: Permission;
+}
+
+/**
+ * Módulos del panel disponibles. Cada etapa añade los suyos (Dashboard, Productos, Pedidos…);
+ * no se muestran módulos sin implementar ni datos simulados.
+ */
+export const ADMIN_NAV: NavItem[] = [
+  { to: "/admin/usuarios", label: "Usuarios", permission: PERMISSIONS.USERS_MANAGE },
+  { to: "/admin/roles", label: "Roles y permisos", permission: PERMISSIONS.ROLES_MANAGE },
+  { to: "/admin/auditoria", label: "Auditoría", permission: PERMISSIONS.AUDIT_READ },
+  { to: "/admin/configuracion", label: "Configuración", permission: PERMISSIONS.SETTINGS_MANAGE }
+];
+
+export function visibleNav(can: (permission: Permission) => boolean): NavItem[] {
+  return ADMIN_NAV.filter((item) => can(item.permission));
+}
