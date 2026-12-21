@@ -1,22 +1,53 @@
 # GOAT2CAPS
 
-Plataforma e-commerce y de gestión para la venta de gorras (tienda pública + panel administrativo).
-Estado: **Etapa 0 y Etapa 1 (documentación)**. Todavía no hay código.
+Plataforma e-commerce y de gestión para la venta de gorras: tienda pública + panel administrativo.
+
+**Estado:** Etapa 2 (base del sistema). Ya funcionan: estructura del monorepo, MongoDB con
+migraciones, sesiones seguras, roles y permisos, auditoría, configuración versionada y el panel
+con Usuarios, Roles y permisos, Auditoría y Configuración. Catálogo, inventario, pedidos y pagos
+llegan en la Etapa 3; la tienda pública, en la Etapa 4.
+
+## Requisitos
+
+- Node.js 24 (`.nvmrc`; funciona desde 22.12) y **npm 11** (npm 10 falla al instalar este árbol de dependencias).
+- MongoDB en **replica set** (las transacciones lo exigen): Atlas, o local con `docker compose up -d` y
+  `docker compose exec mongo mongosh --eval "rs.initiate()"`.
+
+## Puesta en marcha
+
+```bash
+npm ci
+cp .env.example .env              # completa MONGODB_URI (sin subir .env a Git)
+npm run db:migrate                # colecciones, validadores, índices, roles y configuración inicial
+npm run create-admin              # primer administrador (pide la contraseña sin mostrarla)
+npm run dev:api                   # API en http://127.0.0.1:3000
+npm run dev:web                   # web en http://127.0.0.1:5173 (panel en /admin)
+```
+
+`db:migrate` y `create-admin` necesitan un usuario de MongoDB con `readWrite` + `dbAdmin`.
+La API en ejecución solo necesita `readWrite` y **no arranca** si la base no está migrada.
+Si pierdes el acceso: `npm run reset-admin` (contraseña temporal; obliga a cambiarla).
+
+## Comandos
+
+| Comando | Qué hace |
+|---|---|
+| `npm run typecheck` | Tipos de API y web |
+| `npm test` | Pruebas de shared, API (MongoDB real en memoria) y web |
+| `npm run build` | Compila shared, API y web |
+
+Las pruebas de la API descargan MongoDB la primera vez desde `fastdl.mongodb.org`.
+
+## Documentación
 
 | Documento | Contenido |
 |---|---|
-| [docs/01-INFORME-AUDITORIA.md](docs/01-INFORME-AUDITORIA.md) | Entregable 1: auditoría de GOAT2CAPS y Betech |
-| [docs/02-ARQUITECTURA.md](docs/02-ARQUITECTURA.md) | Entregable 2: arquitectura, carpetas, seguridad, endpoints |
-| [docs/03-BASE-DE-DATOS.md](docs/03-BASE-DE-DATOS.md) | Entregable 3: colecciones, índices, integridad |
-| [docs/04-FLUJOS-DE-NEGOCIO.md](docs/04-FLUJOS-DE-NEGOCIO.md) | Entregable 4: encargo, stock, pagos, adquisición, entrega, cancelación |
-| [docs/05-PLAN-IMPLEMENTACION.md](docs/05-PLAN-IMPLEMENTACION.md) | Entregable 5: fases, dependencias y pruebas |
+| [docs/01-INFORME-AUDITORIA.md](docs/01-INFORME-AUDITORIA.md) | Auditoría de GOAT2CAPS y Betech |
+| [docs/02-ARQUITECTURA.md](docs/02-ARQUITECTURA.md) | Arquitectura, carpetas, seguridad, endpoints |
+| [docs/03-BASE-DE-DATOS.md](docs/03-BASE-DE-DATOS.md) | Colecciones, índices, integridad |
+| [docs/04-FLUJOS-DE-NEGOCIO.md](docs/04-FLUJOS-DE-NEGOCIO.md) | Encargo, stock, pagos, adquisición, entrega, cancelación |
+| [docs/05-PLAN-IMPLEMENTACION.md](docs/05-PLAN-IMPLEMENTACION.md) | Fases, dependencias y pruebas |
 | [docs/06-PENDIENTES.md](docs/06-PENDIENTES.md) | Decisiones comerciales por definir |
+| [docs/BUSINESS_RULES.md](docs/BUSINESS_RULES.md) | Reglas de negocio vigentes (fuente de verdad) |
 
-## Para aprobar y pasar a la Etapa 2
-
-1. Aprobar o corregir las decisiones ADR-01 a ADR-13 (`docs/02-ARQUITECTURA.md` §2). ADR-11 (TanStack Query), ADR-12 (almacenamiento de archivos) y ADR-13 (hosting) son opcionales o están abiertas.
-2. Responder los pendientes 🔴 de `docs/06-PENDIENTES.md`: P-01, P-02, P-02b, P-03, P-03b, P-04 y P-08. La Etapa 2 (base, identidad, permisos y auditoría) puede empezar sin ellos. La Etapa 3 (pedidos y pagos) no.
-3. Entregar el logo (SVG/PNG) y el número de WhatsApp (P-19).
-4. Crear el repositorio `goat2caps` y un clúster de Atlas de desarrollo. Las credenciales las configura el dueño.
-
-Referencia técnica: Betech (`JIDv05/betech`), usada en solo lectura.
+Referencia técnica: Betech (`JIDv05/betech`), usada solo como lectura.

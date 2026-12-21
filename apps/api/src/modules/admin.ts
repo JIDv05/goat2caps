@@ -1,0 +1,33 @@
+import { Router } from "express";
+import type { Environment } from "../config/env.js";
+import { createAuthentication, requirePasswordChangeComplete } from "../middleware/authenticate.js";
+import { createCsrfProtection } from "../middleware/csrf.js";
+import { noStore } from "../middleware/security-headers.js";
+import { createAuditRouter } from "./audit/audit.routes.js";
+import { createRolesRouter } from "./roles/roles.routes.js";
+import { createSettingsRouter } from "./settings/settings.routes.js";
+import { createUsersRouter } from "./users/users.routes.js";
+
+/**
+ * Tabla de módulos administrativos. Cada etapa añade aquí su router. La prueba
+ * `admin-permissions.test.ts` recorre esta tabla y exige que toda ruta tenga un permiso.
+ */
+export function adminModules(): Array<{ path: string; router: Router }> {
+  return [
+    { path: "/users", router: createUsersRouter() },
+    { path: "/roles", router: createRolesRouter() },
+    { path: "/settings", router: createSettingsRouter() },
+    { path: "/audit", router: createAuditRouter() }
+  ];
+}
+
+/** /api/admin: sesión → contraseña definitiva → CSRF en escrituras → permiso por módulo. */
+export function createAdminRouter(environment: Environment, modules = adminModules()): Router {
+  const router = Router();
+  router.use(noStore);
+  router.use(createAuthentication(environment));
+  router.use(requirePasswordChangeComplete);
+  router.use(createCsrfProtection(environment));
+  for (const module of modules) router.use(module.path, module.router);
+  return router;
+}
