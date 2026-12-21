@@ -1,0 +1,40 @@
+# Reglas de negocio
+
+> Fuente de verdad. El código y las pruebas citan estos identificadores.
+> **RN-xx**: regla del dueño (no se cambia sin su decisión). **P-xx**: pendiente (ver `06-PENDIENTES.md`).
+> **T-xx**: decisión técnica tomada en la implementación; no es una regla comercial y puede revisarse.
+
+Moneda: lempira (L), importes en centavos enteros. Zona horaria: America/Tegucigalpa; fechas en UTC.
+
+## Reglas del dueño
+
+| ID | Regla | Estado |
+|---|---|---|
+| RN-01 | Encargo: adelanto obligatorio del 50 % del precio de venta; el 50 % restante al llegar el producto y antes de coordinar la entrega o envío. | Configuración guardada (`onDemandDepositBps = 5000`, no editable). Lógica en Etapa 3. |
+| RN-02 | Un encargo no avanza a adquisición sin adelanto verificado. | Etapa 3 |
+| RN-03 | No se cierra una entrega con saldo pendiente. | Etapa 3 |
+| RN-04 | Cada pago es un registro independiente con tipo, monto, fecha, referencia, comprobante, estado y verificador. | Etapa 3 |
+| RN-05 | Un comprobante enviado no es un pago verificado. | Etapa 3 (permiso `payments:verify` ya existe) |
+| RN-06 | Tiempo de adquisición estimado de 7 días, editable; no es garantía. | Configuración (`defaultLeadTimeDays = 7`, editable) |
+| RN-07 | Política de pago de productos en stock: no definida. | `stockPaymentPolicy = null` (P-02) |
+| RN-08 | Cancelaciones negociadas; sin devolución ni retención automática; se conserva el movimiento original. | Etapa 3 |
+| RN-09 | Una adquisición no se marca recibida sin confirmación del administrador. | Etapa 3 |
+| RN-10 | Trazabilidad Producto → Pedido → Adquisición → Recepción. | Etapa 3 |
+| RN-11 | Roles iniciales: Administrador y Participante. Permisos centralizados en el backend. | Implementado |
+| RN-12 | Categorías y marcas administrables sin tocar código. | Etapa 3 |
+| RN-13 | El número de WhatsApp se configura, no se escribe en los componentes. | Implementado (Configuración + `VITE_WHATSAPP_NUMBER` de respaldo) |
+
+## Decisiones técnicas de la Etapa 2 (revisables)
+
+| ID | Decisión |
+|---|---|
+| T-01 | El rol **Participante** se crea **sin permisos** hasta definir P-01; el administrador se los asigna en Roles y permisos. Volver a migrar no borra lo asignado. |
+| T-02 | El rol **Administrador** siempre tiene todos los permisos; no se desactiva. Los roles de sistema no se desactivan. |
+| T-03 | Debe quedar al menos un usuario activo con rol Administrador. Nadie puede cambiar su propio rol ni desactivarse. |
+| T-04 | Desactivar un usuario, cambiar su rol o desactivar su rol cierra sus sesiones. Cambiar permisos de un rol aplica en la siguiente petición sin cerrar sesiones. |
+| T-05 | Los usuarios no se eliminan: se desactivan. |
+| T-06 | Contraseñas de 12 a 128 caracteres; las creadas por un administrador son temporales y deben cambiarse al entrar. Cambiar la contraseña cierra las demás sesiones. |
+| T-07 | Login: 5 intentos fallidos por correo + IP en 15 minutos (configurable) antes de bloquear temporalmente. Sesión: 30 min de inactividad, 7 días máximo (configurables). |
+| T-08 | La configuración es versionada: cada cambio crea una versión nueva y queda en la auditoría. |
+| T-09 | La auditoría guarda actor, acción, entidad, valores antes/después sin secretos, identificador de petición e IP (P-22: confirmar si se desea guardar la IP). |
+| T-10 | Códigos de negocio legibles con contador atómico (formato propuesto en P-15). |
