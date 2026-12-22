@@ -1,7 +1,8 @@
 import type { Model } from "mongoose";
 import {
   AuditLogModel, BrandModel, CategoryModel, CounterModel, FileModel, InventoryModel, InventoryMovementModel,
-  LoginAttemptModel, ProductModel, RoleModel, SessionModel, SettingModel, UserModel, SupplierModel, CustomerModel
+  LoginAttemptModel, ProductModel, RoleModel, SessionModel, SettingModel, UserModel, SupplierModel, CustomerModel,
+  OrderModel, PaymentModel, FinancialMovementModel
 } from "../models/index.js";
 
 /**
@@ -23,7 +24,9 @@ export const REGISTERED_MODELS: ReadonlyArray<Model<any>> = [
   // Etapa 3: archivos, catálogo e inventario
   FileModel, BrandModel, CategoryModel, ProductModel, InventoryModel, InventoryMovementModel,
   // Etapa 3: proveedores y clientes
-  SupplierModel, CustomerModel
+  SupplierModel, CustomerModel,
+  // Etapa 3: pedidos y pagos
+  OrderModel, PaymentModel, FinancialMovementModel
 ];
 
 /** Bucket de GridFS para los bytes de archivos (los metadatos están en `files`). */
@@ -45,7 +48,13 @@ export const CRITICAL_INDEXES: ReadonlyArray<{ collection: string; key: Record<s
   { collection: "inventory_movements", key: { idempotencyKey: 1 } },
   { collection: "suppliers", key: { code: 1 } },
   { collection: "suppliers", key: { nameKey: 1 } },
-  { collection: "customers", key: { code: 1 } }
+  { collection: "customers", key: { code: 1 } },
+  { collection: "orders", key: { code: 1 } },
+  { collection: "orders", key: { idempotencyKey: 1 } },
+  { collection: "payments", key: { code: 1 } },
+  { collection: "payments", key: { idempotencyKey: 1 } },
+  { collection: "financial_movements", key: { paymentId: 1 } },
+  { collection: "financial_movements", key: { idempotencyKey: 1 } }
 ];
 
 export const VALIDATORS: ReadonlyArray<CollectionValidator> = [
@@ -130,6 +139,50 @@ export const VALIDATORS: ReadonlyArray<CollectionValidator> = [
         quantity: { bsonType: ["int", "long", "double"], minimum: 1 },
         availableAfter: { bsonType: ["int", "long", "double"], minimum: 0 },
         reservedAfter: { bsonType: ["int", "long", "double"], minimum: 0 }
+      }
+    }
+  },
+  {
+    collection: "orders",
+    title: "G2COrderV1",
+    schema: {
+      bsonType: "object",
+      required: ["code", "customerId", "status", "items", "subtotalCents", "shippingCents", "totalCents", "depositRequiredCents", "paidVerifiedCents", "balanceDueCents"],
+      properties: {
+        code: { bsonType: "string", pattern: "^PED-[0-9]{4}-[0-9]{6,}$" },
+        items: { bsonType: "array", minItems: 1 },
+        subtotalCents: { bsonType: "long", minimum: 1 },
+        shippingCents: { bsonType: "long", minimum: 0 },
+        totalCents: { bsonType: "long", minimum: 1 },
+        depositRequiredCents: { bsonType: "long", minimum: 0 },
+        paidVerifiedCents: { bsonType: "long", minimum: 0 },
+        pendingVerificationCents: { bsonType: "long", minimum: 0 },
+        balanceDueCents: { bsonType: "long", minimum: 0 }
+      }
+    }
+  },
+  {
+    collection: "payments",
+    title: "G2CPaymentV1",
+    schema: {
+      bsonType: "object",
+      required: ["code", "orderId", "type", "method", "amountCents", "status", "paidAt"],
+      properties: {
+        amountCents: { bsonType: "long", minimum: 1 },
+        status: { enum: ["SUBMITTED", "VERIFIED", "REJECTED"] },
+        type: { enum: ["DEPOSIT", "BALANCE"] }
+      }
+    }
+  },
+  {
+    collection: "financial_movements",
+    title: "G2CFinancialMovementV1",
+    schema: {
+      bsonType: "object",
+      required: ["type", "direction", "amountCents", "occurredAt", "idempotencyKey"],
+      properties: {
+        amountCents: { bsonType: "long", minimum: 1 },
+        direction: { enum: ["IN", "OUT"] }
       }
     }
   }
