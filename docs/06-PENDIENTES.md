@@ -14,7 +14,7 @@
 | P-05 | ¿Un producto pertenece a una o varias categorías? “New Era” aparece como marca y como categoría: ¿se mantiene así? | Varias categorías; se mantiene tal como lo indicó el dueño | 🟠 |
 | P-06 | Variantes (color, talla, diseño, acabado): ¿cada combinación es un producto distinto o una variante con su propio stock? | No implementar; se reserva `variantId` | 🟢 |
 | P-07 | ¿Qué es una “colección” en la portada (lanzamientos, drops, temporadas)? ¿La crea el administrador? | Etiquetas en el producto, administrables | 🟠 |
-| P-08 | Envío nacional: ¿lo paga el cliente? ¿se suma al total del pedido y al saldo? ¿se cobra contra entrega? | Campo `shippingCents` en el pedido, incluido en el saldo | 🔴 |
+| ~~P-08~~ | ~~¿Quién paga el envío nacional?~~ | **Resuelto (dueño, 2026-12-22): el cliente, sumado al saldo.** Ver D-06. | ✅ |
 | P-09 | ¿Cuándo se paga al proveedor (al solicitar, al recibir)? ¿Se registra como egreso en finanzas? | Registrar `SUPPLIER_PAYMENT_OUT` cuando el administrador marque la adquisición como pagada | 🟠 |
 | P-10 | ¿Puede el administrador cambiar el precio en un pedido (precio negociado) o aplicar descuentos? | Permitir con motivo y auditoría | 🟠 |
 | P-11 | Métodos de pago aceptados (transferencia, efectivo, depósito, tarjeta en tienda) y bancos | Catálogo configurable | 🟠 |
