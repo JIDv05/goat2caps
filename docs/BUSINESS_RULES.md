@@ -32,6 +32,7 @@ Moneda: lempira (L), importes en centavos enteros. Zona horaria: America/Tegucig
 | D-01 | P-01 | 2026-12-22: «en esta empresa no hay participantes, es uno solo». | El negocio opera con un único usuario (Administrador). El rol Participante se conserva sin permisos, como ya estaba (T-01): no se le asignan módulos y no se crean cuentas con él. El control de acceso por permisos se mantiene en el backend por seguridad (RN-11). |
 | D-02 | P-03b | 2026-12-22: un pedido puede mezclar productos en stock y por encargo. | Cada línea del pedido indica si sale del stock o se encarga al proveedor; las reglas de adquisición se aplican según la línea. |
 | D-03 | P-02, P-02b | 2026-12-22: los productos en stock se pagan «igual que encargos». | Todo pedido, de stock, por encargo o mixto, lleva adelanto del 50 % del precio de venta y el saldo se cobra antes de coordinar la entrega o el envío. No se cierra ninguna entrega con saldo pendiente. Reemplaza RN-07 (política de stock no definida). |
+| D-04 | P-03 | 2026-12-22: el 50 % se calcula «solo [sobre] las gorras». | Adelanto = 50 % de la suma de los precios de venta de los productos del pedido. El envío no entra en la base del adelanto. |
 
 ## Decisiones técnicas de la Etapa 2 (revisables)
 
@@ -60,4 +61,10 @@ Moneda: lempira (L), importes en centavos enteros. Zona horaria: America/Tegucig
 | T-16 | Archivar un producto lo despublica; su historial se conserva. |
 | T-17 | Fotos de producto: JPG, PNG o WebP de hasta 3 MB, validadas por su contenido. Se guardan en MongoDB (GridFS) mientras se decide P-17; una foto idéntica no se duplica. |
 | T-18 | Color, material, cierre y ajuste son datos descriptivos opcionales del producto, no variantes con stock propio (P-06 sigue pendiente). |
+
+## Decisiones técnicas de pedidos y pagos (revisables)
+
+| ID | Decisión |
+|---|---|
+| T-23 | Si el 50 % de un total da medio centavo (p. ej. L 1,199.99), el adelanto se redondea **hacia arriba** al centavo y el saldo es el resto, así adelanto + saldo = total exacto. Con precios en lempiras enteras o en .50 no hay redondeo. |
 

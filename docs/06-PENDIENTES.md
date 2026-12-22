@@ -8,7 +8,7 @@
 | ~~P-01~~ | ~~¿Qué puede hacer el rol Participante?~~ | **Resuelto (dueño, 2026-12-22): en la empresa no hay participantes, solo un usuario.** Ver D-01. | ✅ |
 | ~~P-02~~ | ~~Política de pago de productos en stock~~ | **Resuelto (dueño, 2026-12-22): igual que los encargos.** Ver D-03. | ✅ |
 | ~~P-02b~~ | ~~¿La regla de saldo pendiente aplica también a ventas de stock?~~ | **Resuelto (dueño, 2026-12-22): igual que los encargos.** Ver D-03. | ✅ |
-| P-03 | Base y redondeo del 50 %: ¿sobre el precio de las gorras solamente o también envío? ¿Cómo se reparte un total con centavos impares? | Solo precio de los productos bajo pedido; adelanto = mitad redondeada hacia arriba al centavo | 🔴 |
+| ~~P-03~~ | ~~Base y redondeo del 50 %~~ | **Resuelto (dueño, 2026-12-22): solo sobre el precio de las gorras, sin el envío.** Ver D-04. El redondeo de centavos impares queda como decisión técnica T-23. | ✅ |
 | ~~P-03b~~ | ~~¿Puede un pedido mezclar productos de stock y bajo pedido?~~ | **Resuelto (dueño, 2026-12-22): sí.** Ver D-02. | ✅ |
 | P-04 | ¿Se aceptan abonos parciales del adelanto/saldo? ¿Qué pasa con un sobrepago? | Permitir varios pagos; rechazar montos que excedan el saldo | 🔴 |
 | P-05 | ¿Un producto pertenece a una o varias categorías? “New Era” aparece como marca y como categoría: ¿se mantiene así? | Varias categorías; se mantiene tal como lo indicó el dueño | 🟠 |
