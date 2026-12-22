@@ -11,6 +11,10 @@ export interface NavItem {
  * no se muestran módulos sin implementar ni datos simulados.
  */
 export const ADMIN_NAV: NavItem[] = [
+  { to: "/admin/productos", label: "Productos", permission: PERMISSIONS.CATALOG_READ },
+  { to: "/admin/inventario", label: "Inventario", permission: PERMISSIONS.INVENTORY_READ },
+  { to: "/admin/marcas", label: "Marcas", permission: PERMISSIONS.CATALOG_READ },
+  { to: "/admin/categorias", label: "Categorías", permission: PERMISSIONS.CATALOG_READ },
   { to: "/admin/usuarios", label: "Usuarios", permission: PERMISSIONS.USERS_MANAGE },
   { to: "/admin/roles", label: "Roles y permisos", permission: PERMISSIONS.ROLES_MANAGE },
   { to: "/admin/auditoria", label: "Auditoría", permission: PERMISSIONS.AUDIT_READ },

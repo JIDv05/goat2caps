@@ -1,6 +1,10 @@
 import { createBrowserRouter, Navigate } from "react-router";
 import { PERMISSIONS } from "@goat2caps/shared";
 import { AuditPage } from "./admin/features/audit/AuditPage.js";
+import { TaxonomyPage } from "./admin/features/catalog/TaxonomyPage.js";
+import { InventoryPage } from "./admin/features/inventory/InventoryPage.js";
+import { ProductFormPage } from "./admin/features/products/ProductFormPage.js";
+import { ProductsPage } from "./admin/features/products/ProductsPage.js";
 import { ChangePasswordPage } from "./admin/features/auth/ChangePasswordPage.js";
 import { LoginPage } from "./admin/features/auth/LoginPage.js";
 import { AdminHome } from "./admin/features/home/AdminHome.js";
@@ -23,6 +27,11 @@ export const routes = [
         element: <AdminShell />,
         children: [
           { index: true, element: <AdminHome /> },
+          { path: "productos", element: <RequirePermission permission={PERMISSIONS.CATALOG_READ}><ProductsPage /></RequirePermission> },
+          { path: "productos/:id", element: <RequirePermission permission={PERMISSIONS.CATALOG_READ}><ProductFormPage /></RequirePermission> },
+          { path: "inventario", element: <RequirePermission permission={PERMISSIONS.INVENTORY_READ}><InventoryPage /></RequirePermission> },
+          { path: "marcas", element: <RequirePermission permission={PERMISSIONS.CATALOG_READ}><TaxonomyPage key="brands" kind="brands" /></RequirePermission> },
+          { path: "categorias", element: <RequirePermission permission={PERMISSIONS.CATALOG_READ}><TaxonomyPage key="categories" kind="categories" /></RequirePermission> },
           { path: "usuarios", element: <RequirePermission permission={PERMISSIONS.USERS_MANAGE}><UsersPage /></RequirePermission> },
           { path: "roles", element: <RequirePermission permission={PERMISSIONS.ROLES_MANAGE}><RolesPage /></RequirePermission> },
           { path: "auditoria", element: <RequirePermission permission={PERMISSIONS.AUDIT_READ}><AuditPage /></RequirePermission> },

@@ -21,7 +21,7 @@ Moneda: lempira (L), importes en centavos enteros. Zona horaria: America/Tegucig
 | RN-09 | Una adquisición no se marca recibida sin confirmación del administrador. | Etapa 3 |
 | RN-10 | Trazabilidad Producto → Pedido → Adquisición → Recepción. | Etapa 3 |
 | RN-11 | Roles iniciales: Administrador y Participante. Permisos centralizados en el backend. | Implementado |
-| RN-12 | Categorías y marcas administrables sin tocar código. | Etapa 3 |
+| RN-12 | Categorías y marcas administrables sin tocar código. | Implementado (Marcas, Categorías; `npm run seed:catalog` crea las iniciales) |
 | RN-13 | El número de WhatsApp se configura, no se escribe en los componentes. | Implementado (Configuración + `VITE_WHATSAPP_NUMBER` de respaldo) |
 
 ## Decisiones técnicas de la Etapa 2 (revisables)
@@ -38,3 +38,17 @@ Moneda: lempira (L), importes en centavos enteros. Zona horaria: America/Tegucig
 | T-08 | La configuración es versionada: cada cambio crea una versión nueva y queda en la auditoría. |
 | T-09 | La auditoría guarda actor, acción, entidad, valores antes/después sin secretos, identificador de petición e IP (P-22: confirmar si se desea guardar la IP). |
 | T-10 | Códigos de negocio legibles con contador atómico (formato propuesto en P-15). |
+
+## Decisiones técnicas de la Etapa 3 — catálogo e inventario (revisables)
+
+| ID | Decisión |
+|---|---|
+| T-11 | Marcas y categorías no se borran: se desactivan. Su nombre es único sin distinguir mayúsculas ni tildes. Renombrar conserva el slug para no romper enlaces. |
+| T-12 | Un producto puede estar en 1 a 5 categorías (propuesta de P-05, a confirmar). "New Era" existe como marca y como categoría, tal como lo indicó el dueño. |
+| T-13 | Disponibilidad derivada, nunca escrita a mano: **Disponible** si hay unidades libres; si no, **Bajo pedido** si el producto acepta encargos; si no, **No disponible**. Publicar no crea unidades. |
+| T-14 | El tiempo de adquisición de un producto es opcional; vacío = el de Configuración (7 días). |
+| T-15 | Las existencias solo cambian con movimientos (entrada, ajuste con motivo obligatorio, reserva, liberación, salida, recepción). El historial no se modifica ni se borra. Nunca hay existencias negativas. |
+| T-16 | Archivar un producto lo despublica; su historial se conserva. |
+| T-17 | Fotos de producto: JPG, PNG o WebP de hasta 3 MB, validadas por su contenido. Se guardan en MongoDB (GridFS) mientras se decide P-17; una foto idéntica no se duplica. |
+| T-18 | Color, material, cierre y ajuste son datos descriptivos opcionales del producto, no variantes con stock propio (P-06 sigue pendiente). |
+

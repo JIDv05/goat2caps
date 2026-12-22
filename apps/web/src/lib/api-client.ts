@@ -40,9 +40,18 @@ type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
  * Cliente HTTP del panel: envía cookies, añade el CSRF en escrituras, desenvuelve `{ data }` y
  * convierte errores en `ApiError`. Un 401 avisa a la app para volver al login.
  */
-export async function api<T>(method: Method, path: string, body?: unknown, fetcher: typeof fetch = fetch): Promise<T> {
+export interface RequestOptions {
+  /** Clave para que un reintento no repita la operación (entradas de stock, pagos…). */
+  idempotencyKey?: string;
+  /** Envía bytes tal cual (subida de archivos) en lugar de JSON. */
+  binary?: Blob;
+}
+
+export async function api<T>(method: Method, path: string, body?: unknown, fetcher: typeof fetch = fetch, options: RequestOptions = {}): Promise<T> {
   const headers: Record<string, string> = { Accept: "application/json" };
-  if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (options.binary) headers["Content-Type"] = options.binary.type || "application/octet-stream";
+  else if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (options.idempotencyKey) headers["Idempotency-Key"] = options.idempotencyKey;
   if (method !== "GET") {
     const token = await ensureCsrf(fetcher);
     headers[token.header] = token.token;
@@ -51,7 +60,7 @@ export async function api<T>(method: Method, path: string, body?: unknown, fetch
     method,
     credentials: "include",
     headers,
-    ...(body !== undefined ? { body: JSON.stringify(body) } : {})
+    ...(options.binary ? { body: options.binary } : body !== undefined ? { body: JSON.stringify(body) } : {})
   });
   if (response.status === 204) return undefined as T;
   const payload = await response.json().catch(() => null) as
@@ -70,7 +79,8 @@ export async function api<T>(method: Method, path: string, body?: unknown, fetch
 
 export const http = {
   get: <T>(path: string) => api<T>("GET", path),
-  post: <T>(path: string, body?: unknown) => api<T>("POST", path, body ?? {}),
+  post: <T>(path: string, body?: unknown, options?: RequestOptions) => api<T>("POST", path, body ?? {}, fetch, options),
+  upload: <T>(path: string, file: Blob) => api<T>("POST", path, undefined, fetch, { binary: file }),
   put: <T>(path: string, body: unknown) => api<T>("PUT", path, body),
   patch: <T>(path: string, body: unknown) => api<T>("PATCH", path, body)
 };
