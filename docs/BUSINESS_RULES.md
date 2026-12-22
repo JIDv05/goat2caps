@@ -2,6 +2,7 @@
 
 > Fuente de verdad. El código y las pruebas citan estos identificadores.
 > **RN-xx**: regla del dueño (no se cambia sin su decisión). **P-xx**: pendiente (ver `06-PENDIENTES.md`).
+> **D-xx**: decisión del dueño que resuelve un pendiente (fecha y respuesta textual).
 > **T-xx**: decisión técnica tomada en la implementación; no es una regla comercial y puede revisarse.
 
 Moneda: lempira (L), importes en centavos enteros. Zona horaria: America/Tegucigalpa; fechas en UTC.
@@ -23,6 +24,13 @@ Moneda: lempira (L), importes en centavos enteros. Zona horaria: America/Tegucig
 | RN-11 | Roles iniciales: Administrador y Participante. Permisos centralizados en el backend. | Implementado |
 | RN-12 | Categorías y marcas administrables sin tocar código. | Implementado (Marcas, Categorías; `npm run seed:catalog` crea las iniciales) |
 | RN-13 | El número de WhatsApp se configura, no se escribe en los componentes. | Implementado (Configuración + `VITE_WHATSAPP_NUMBER` de respaldo) |
+
+## Decisiones del dueño
+
+| ID | Resuelve | Decisión | Efecto en el sistema |
+|---|---|---|---|
+| D-01 | P-01 | 2026-12-22: «en esta empresa no hay participantes, es uno solo». | El negocio opera con un único usuario (Administrador). El rol Participante se conserva sin permisos, como ya estaba (T-01): no se le asignan módulos y no se crean cuentas con él. El control de acceso por permisos se mantiene en el backend por seguridad (RN-11). |
+| D-02 | P-03b | 2026-12-22: un pedido puede mezclar productos en stock y por encargo. | Cada línea del pedido indica si sale del stock o se encarga al proveedor; las reglas de pago y adquisición se aplican según la línea. |
 
 ## Decisiones técnicas de la Etapa 2 (revisables)
 

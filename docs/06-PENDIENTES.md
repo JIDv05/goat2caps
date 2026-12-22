@@ -5,11 +5,11 @@
 
 | ID | Pregunta | Propuesta técnica (solo si el dueño la acepta) | Prioridad |
 |---|---|---|---|
-| P-01 | ¿Qué puede hacer el rol **Participante**? | Lectura de catálogo/inventario/pedidos, registrar pedidos y pagos (sin verificar), sin finanzas ni usuarios | 🔴 |
+| ~~P-01~~ | ~~¿Qué puede hacer el rol Participante?~~ | **Resuelto (dueño, 2026-12-22): en la empresa no hay participantes, solo un usuario.** Ver D-01. | ✅ |
 | P-02 | **Política de pago de productos en stock**: ¿pago completo antes de entregar, adelanto de X %, o ninguno para reservar? | Configurable en `settings.stockPaymentPolicy`; hasta definirla, el administrador confirma manualmente | 🔴 |
 | P-02b | ¿La regla “no cerrar entrega con saldo pendiente” aplica también a ventas de stock? | Sí (aplicarla a toda entrega) | 🔴 |
 | P-03 | Base y redondeo del 50 %: ¿sobre el precio de las gorras solamente o también envío? ¿Cómo se reparte un total con centavos impares? | Solo precio de los productos bajo pedido; adelanto = mitad redondeada hacia arriba al centavo | 🔴 |
-| P-03b | ¿Puede un pedido mezclar productos de stock y bajo pedido? | Permitirlo, con reglas por línea; o un pedido por modalidad | 🔴 |
+| ~~P-03b~~ | ~~¿Puede un pedido mezclar productos de stock y bajo pedido?~~ | **Resuelto (dueño, 2026-12-22): sí.** Ver D-02. | ✅ |
 | P-04 | ¿Se aceptan abonos parciales del adelanto/saldo? ¿Qué pasa con un sobrepago? | Permitir varios pagos; rechazar montos que excedan el saldo | 🔴 |
 | P-05 | ¿Un producto pertenece a una o varias categorías? “New Era” aparece como marca y como categoría: ¿se mantiene así? | Varias categorías; se mantiene tal como lo indicó el dueño | 🟠 |
 | P-06 | Variantes (color, talla, diseño, acabado): ¿cada combinación es un producto distinto o una variante con su propio stock? | No implementar; se reserva `variantId` | 🟢 |
