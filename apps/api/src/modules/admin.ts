@@ -5,10 +5,12 @@ import { createCsrfProtection } from "../middleware/csrf.js";
 import { noStore } from "../middleware/security-headers.js";
 import { createAuditRouter } from "./audit/audit.routes.js";
 import { createBrandsRouter, createCategoriesRouter, createProductsRouter } from "./catalog/catalog.routes.js";
+import { createCustomersRouter } from "./customers/customers.routes.js";
 import { createFilesRouter } from "./files/files.routes.js";
 import { createInventoryRouter } from "./inventory/inventory.routes.js";
 import { createRolesRouter } from "./roles/roles.routes.js";
 import { createSettingsRouter } from "./settings/settings.routes.js";
+import { createSuppliersRouter } from "./suppliers/suppliers.routes.js";
 import { createUsersRouter } from "./users/users.routes.js";
 
 /**
@@ -25,7 +27,9 @@ export function adminModules(): Array<{ path: string; router: Router }> {
     { path: "/brands", router: createBrandsRouter() },
     { path: "/categories", router: createCategoriesRouter() },
     { path: "/products", router: createProductsRouter() },
-    { path: "/inventory", router: createInventoryRouter() }
+    { path: "/inventory", router: createInventoryRouter() },
+    { path: "/suppliers", router: createSuppliersRouter() },
+    { path: "/customers", router: createCustomersRouter() }
   ];
 }
 

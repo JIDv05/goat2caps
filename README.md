@@ -5,9 +5,9 @@ Plataforma e-commerce y de gestión para la venta de gorras: tienda pública + p
 **Estado:** Etapa 3 en curso. Ya funcionan:
 - Base: monorepo, MongoDB con migraciones, sesiones seguras, roles y permisos, auditoría y configuración versionada.
 - Panel: Productos (con fotos y venta bajo pedido), Inventario (entradas, ajustes, historial), Marcas, Categorías,
-  Usuarios, Roles y permisos, Auditoría y Configuración.
+  Proveedores, Clientes, Usuarios, Roles y permisos, Auditoría y Configuración.
 
-Siguen proveedores, clientes, pedidos, pagos, adquisiciones y entregas (Etapa 3) y la tienda pública (Etapa 4).
+Siguen pedidos, pagos, adquisiciones y entregas (Etapa 3) y la tienda pública (Etapa 4).
 
 ## Requisitos
 

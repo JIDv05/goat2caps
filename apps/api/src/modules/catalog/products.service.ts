@@ -10,6 +10,7 @@ import { nextCode } from "../../services/counters.js";
 import { assertFilesOfKind, fileUrl } from "../files/files.service.js";
 import { createInventoryFor } from "../inventory/inventory.service.js";
 import { brandsService, categoriesService } from "./taxonomy.service.js";
+import { escapeRegex } from "../query.js";
 
 export interface ProductInput {
   name?: string | undefined;
@@ -214,9 +215,6 @@ export async function getProduct(id: string): Promise<ProductView> {
   return toView(row, await defaultLeadTimeDays());
 }
 
-function escapeRegex(text: string): string {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
 
 function availabilityMatch(availability: ProductAvailability): Record<string, unknown> {
   if (availability === "IN_STOCK") return { "inventory.0.available": { $gt: 0 } };

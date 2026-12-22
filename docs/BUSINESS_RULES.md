@@ -52,3 +52,12 @@ Moneda: lempira (L), importes en centavos enteros. Zona horaria: America/Tegucig
 | T-17 | Fotos de producto: JPG, PNG o WebP de hasta 3 MB, validadas por su contenido. Se guardan en MongoDB (GridFS) mientras se decide P-17; una foto idéntica no se duplica. |
 | T-18 | Color, material, cierre y ajuste son datos descriptivos opcionales del producto, no variantes con stock propio (P-06 sigue pendiente). |
 
+## Decisiones técnicas de la Etapa 3 — proveedores y clientes (revisables)
+
+| ID | Decisión |
+|---|---|
+| T-19 | Proveedores con código `PRV-`, nombre comercial único (sin distinguir mayúsculas ni tildes); se desactivan, no se borran. El tiempo habitual de entrega del proveedor es informativo. |
+| T-20 | Clientes con código `CLI-`, teléfono obligatorio y WhatsApp opcional (si está vacío se usa el teléfono). Teléfonos guardados con código de país. |
+| T-21 | P-13 sigue abierto: un teléfono repetido **no** se rechaza ni se acepta en silencio. El sistema muestra a qué cliente pertenece y el administrador confirma si es otra persona. |
+| T-22 | Departamento: lista oficial de los 18 departamentos de Honduras; municipio en texto libre (P-26). |
+
