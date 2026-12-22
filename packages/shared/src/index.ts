@@ -7,3 +7,7 @@ export * from "./schemas/users.js";
 export * from "./schemas/roles.js";
 export * from "./schemas/settings.js";
 export * from "./schemas/audit.js";
+export * from "./files.js";
+export * from "./text.js";
+export * from "./schemas/catalog.js";
+export * from "./schemas/inventory.js";

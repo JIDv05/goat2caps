@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 import { MongoMemoryReplSet } from "mongodb-memory-server";
 import { loadEnvironment, type Environment } from "../../src/config/env.js";
-import { requireDatabase } from "../../src/database/connection.js";
+import { CONNECTION_OPTIONS, requireDatabase } from "../../src/database/connection.js";
 import { migrateDatabase } from "../../src/database/setup.js";
 import { setLogLevel } from "../../src/logger.js";
 
@@ -21,13 +21,13 @@ export async function startTestDatabase(options: { migrate?: boolean; overrides?
       SESSION_COOKIE_SECURE: "false",
       ...options.overrides
     });
-    await mongoose.connect(environment.MONGODB_URI, { autoIndex: false, autoCreate: false });
+    await mongoose.connect(environment.MONGODB_URI, { ...CONNECTION_OPTIONS, autoIndex: false, autoCreate: false });
     if (options.migrate ?? true) await migrateDatabase(requireDatabase());
     return {
       environment,
       async reset() {
         const database = requireDatabase();
-        for (const name of ["users", "sessions", "login_attempts", "audit_logs", "counters"]) {
+        for (const name of ["users", "sessions", "login_attempts", "audit_logs", "counters", "files", "uploads.files", "uploads.chunks", "brands", "categories", "products", "inventories", "inventory_movements"]) {
           await database.collection(name).deleteMany({});
         }
         await database.collection("settings").deleteMany({ version: { $gt: 1 } });
