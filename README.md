@@ -2,14 +2,15 @@
 
 Plataforma e-commerce y de gestión para la venta de gorras: tienda pública + panel administrativo.
 
-**Estado:** Etapa 3 en curso. Ya funcionan:
+**Estado:** Etapa 3 (panel administrativo) completa. Ya funcionan:
 - Base: monorepo, MongoDB con migraciones, sesiones seguras, roles y permisos, auditoría y configuración versionada.
-- Panel: Pedidos (stock, encargo o mixtos, con adelanto del 50 % y saldo, cancelación negociada), Pagos (abonos con
+- Panel: Inicio con dashboard (día y mes, con cifras reales y rotuladas), Pedidos (stock, encargo o mixtos, con adelanto del 50 % y saldo, cancelación negociada), Pagos (abonos con
   comprobante, verificación), Adquisiciones (a proveedores, con recepción confirmada), Entregas (locales y nacionales),
   Productos (con fotos y venta bajo pedido), Inventario (entradas, ajustes, historial), Marcas, Categorías,
-  Proveedores, Clientes, Usuarios, Roles y permisos, Auditoría y Configuración.
+  Proveedores, Clientes, Gastos, Finanzas (caja del periodo y libro de movimientos; pagos a proveedores),
+  Reportes de ventas, Usuarios, Roles y permisos, Auditoría y Configuración.
 
-Siguen gastos, finanzas, dashboard y reportes (Etapa 3) y la tienda pública (Etapa 4).
+Sigue la tienda pública (Etapa 4). Las métricas usan definiciones provisionales (T-42) hasta resolver P-24, P-25 y P-27.
 
 ## Requisitos
 

@@ -93,9 +93,19 @@ Moneda: lempira (L), importes en centavos enteros. Zona horaria: America/Tegucig
 | T-31 | Una línea de encargo debe coincidir en producto y cantidad con la línea del pedido, y no puede estar en dos adquisiciones activas. |
 | T-32 | La recepción puede ser parcial. Un encargo pasa a «recibido» cuando llegan todas sus unidades; lo recibido queda apartado para el cliente y su costo real se guarda en el pedido. |
 | T-33 | Una adquisición solo se cancela si aún no se recibió nada; sus encargos vuelven a «por encargar». |
-| T-34 | El pago al proveedor **no** se registra todavía en finanzas: queda pendiente de P-09. |
+| T-34 | ~~El pago al proveedor no se registra en finanzas~~ — reemplazada por T-39. |
 | T-35 | La entrega se programa solo con el pedido pagado por completo («antes de coordinar su entrega»). Hay una sola entrega activa por pedido; una fallida se puede volver a despachar. |
 | T-36 | En una entrega nacional, el costo indicado actualiza el envío del pedido (D-06). Si eso deja saldo, el cambio se guarda pero la entrega no se programa hasta cobrarlo. |
 | T-37 | Cancelar libera lo apartado (stock y encargos recibidos). Lo encargado que llegue después de cancelar queda disponible en stock. No se cancela un pedido entregado ni uno con entrega activa. |
 | T-38 | Un abono enviado antes de cancelar puede verificarse después y entra en la negociación. La resolución se registra una vez: devuelto + retenido = pagado y verificado. Una devolución exige indicar cómo y cuándo se hizo, y genera un egreso en el libro; el ingreso original no se toca. |
+
+## Decisiones técnicas de finanzas, dashboard y reportes (revisables)
+
+| ID | Decisión |
+|---|---|
+| T-39 | Pagos al proveedor (P-09 abierto): se anotan en la adquisición cuando ocurren, en uno o varios pagos, con fecha, método, referencia y comprobante. La suma no supera el costo de la adquisición. Cada pago es un egreso `SUPPLIER_PAYMENT_OUT`; uno mal anotado se anula con un movimiento contrario. |
+| T-40 | Gastos: categoría de texto libre (P-16) con sugerencias de las usadas. Cada gasto genera su egreso `EXPENSE_OUT`; no se borra ni se edita: se anula con motivo y queda el registro. |
+| T-41 | Caja (Finanzas) = libro de movimientos del periodo. Un abono cuenta el día que se verifica; un gasto o pago al proveedor, en la fecha declarada (días de Honduras). Una anulación resta del tipo que anula. «Pendiente hoy» es una foto del momento: saldos de pedidos activos, comprobantes sin verificar y lo que falta pagar a proveedores. |
+| T-42 | Métricas (P-24/P-25 abiertos), rotuladas en pantalla: venta = pedido entregado, por la fecha en que pasó a entregado; «más solicitados» = unidades en pedidos registrados, incluidos los cancelados; margen bruto estimado = precio − costo conocido de cada línea entregada. Las líneas sin costo no se suman y se informa cuántas son (P-27). No se muestra una «ganancia neta». |
+| T-43 | Escrituras de dinero (gastos, pagos a proveedor) exigen `Idempotency-Key`: un reintento devuelve lo ya registrado. |
 
