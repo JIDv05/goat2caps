@@ -102,7 +102,9 @@ export async function verifyPayment(id: string, actor: Actor): Promise<PaymentVi
     }
     const order = await OrderModel.findById(payment.orderId).session(session);
     if (!order) throw notFound("El pedido no existe");
-    if (CLOSED_FOR_PAYMENTS.has(order.status)) throw conflict("ORDER_CLOSED", "El pedido ya no admite abonos");
+    // Un abono enviado antes de cancelar puede verificarse después: es dinero que sí llegó y entra
+    // en la negociación de la cancelación (RN-08).
+    if (order.cancellation?.resolvedAt) throw conflict("ORDER_CLOSED", "La cancelación de este pedido ya se resolvió");
     const before = { status: order.status, paidVerifiedCents: order.paidVerifiedCents.toString(), balanceDueCents: order.balanceDueCents.toString() };
 
     order.paidVerifiedCents += payment.amountCents;

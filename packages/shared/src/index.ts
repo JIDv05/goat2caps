@@ -15,3 +15,5 @@ export * from "./honduras.js";
 export * from "./schemas/parties.js";
 export * from "./order-math.js";
 export * from "./schemas/orders.js";
+export * from "./schemas/purchases.js";
+export * from "./schemas/deliveries.js";

@@ -1,5 +1,10 @@
 import { Router, type Request, type Response } from "express";
-import { CreateOrderSchema, ListOrdersQuerySchema, PERMISSIONS, RegisterPaymentSchema, UpdateOrderShippingSchema } from "@goat2caps/shared";
+import {
+  CancelOrderSchema, CreateDeliverySchema, CreateOrderSchema, ListOrdersQuerySchema, PERMISSIONS, RegisterPaymentSchema,
+  ResolveCancellationSchema, UpdateOrderShippingSchema
+} from "@goat2caps/shared";
+import { createDelivery } from "../deliveries/deliveries.service.js";
+import { cancelOrder, resolveCancellation } from "./cancellation.service.js";
 import { actorOf } from "../../middleware/authenticate.js";
 import { requirePermission } from "../../middleware/require-permission.js";
 import { parseInput } from "../../middleware/validate.js";
@@ -33,6 +38,20 @@ export function createOrdersRouter(): Router {
     const key = idempotencyKeyOf(request);
     const input = parseInput(RegisterPaymentSchema, request.body, "INVALID_PAYMENT");
     response.status(201).json({ data: await registerPayment(id, input, key, actorOf(request)) });
+  });
+  router.post("/:id/deliveries", requirePermission(PERMISSIONS.DELIVERIES_WRITE), async (request: Request, response: Response) => {
+    const id = objectIdParam(request, "id", "El pedido no existe");
+    const input = parseInput(CreateDeliverySchema, request.body, "INVALID_DELIVERY");
+    response.status(201).json({ data: await createDelivery(id, input, actorOf(request)) });
+  });
+  router.post("/:id/cancel", requirePermission(PERMISSIONS.ORDERS_CANCEL), async (request: Request, response: Response) => {
+    const id = objectIdParam(request, "id", "El pedido no existe");
+    response.json({ data: await cancelOrder(id, parseInput(CancelOrderSchema, request.body, "INVALID_CANCELLATION").reason, actorOf(request)) });
+  });
+  router.post("/:id/cancellation/resolve", requirePermission(PERMISSIONS.PAYMENTS_REFUND), async (request: Request, response: Response) => {
+    const id = objectIdParam(request, "id", "El pedido no existe");
+    const input = parseInput(ResolveCancellationSchema, request.body, "INVALID_RESOLUTION");
+    response.json({ data: await resolveCancellation(id, input, actorOf(request)) });
   });
   return router;
 }

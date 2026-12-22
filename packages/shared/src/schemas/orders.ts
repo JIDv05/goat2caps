@@ -136,6 +136,9 @@ export interface OrderItemView {
   lineTotalCents: string;
   stockReserved: boolean;
   procurementStatus: ProcurementStatus | null;
+  purchaseId: string | null;
+  estimatedArrivalAt: string | null;
+  receivedAt: string | null;
 }
 
 export interface OrderView {
@@ -156,6 +159,8 @@ export interface OrderView {
   fullyPaidAt: string | null;
   notes: string;
   payments: PaymentView[];
+  cancellation: import("./deliveries.js").CancellationView | null;
+  deliveries: import("./deliveries.js").DeliveryView[];
   statusHistory: Array<{ from: OrderStatus | null; to: OrderStatus; at: string; by: string | null }>;
   createdAt: string;
   updatedAt: string;
