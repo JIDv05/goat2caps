@@ -18,7 +18,7 @@
 | P-09 | ¿Cuándo se paga al proveedor (al solicitar, al recibir)? ¿Se registra como egreso en finanzas? | Registrar `SUPPLIER_PAYMENT_OUT` cuando el administrador marque la adquisición como pagada | 🟠 |
 | P-10 | ¿Puede el administrador cambiar el precio en un pedido (precio negociado) o aplicar descuentos? | Permitir con motivo y auditoría | 🟠 |
 | P-11 | Métodos de pago aceptados (transferencia, efectivo, depósito, tarjeta en tienda) y bancos | Catálogo configurable | 🟠 |
-| P-12 | Producto que llega para un pedido cancelado; devoluciones después de la entrega; cambios | Pasa a stock disponible por decisión del administrador | 🟠 |
+| P-12 | Producto que llega para un pedido cancelado; devoluciones después de la entrega; cambios | Implementado provisionalmente: lo que llega para un pedido cancelado queda en stock disponible (T-37). Devoluciones después de entregar: sin definir | 🟠 |
 | P-13 | ¿El teléfono identifica de forma única a un cliente? | Sí, índice único | 🟢 |
 | P-14 | ¿La referencia bancaria es única por banco (para detectar comprobantes repetidos)? | Sí, con aviso | 🟠 |
 | P-15 | Formato de códigos (PED-2026-000045, PRD-000123…) | Como se propone | 🟢 |

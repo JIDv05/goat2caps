@@ -13,6 +13,8 @@ export interface NavItem {
 export const ADMIN_NAV: NavItem[] = [
   { to: "/admin/pedidos", label: "Pedidos", permission: PERMISSIONS.ORDERS_READ },
   { to: "/admin/pagos", label: "Pagos", permission: PERMISSIONS.PAYMENTS_READ },
+  { to: "/admin/adquisiciones", label: "Adquisiciones", permission: PERMISSIONS.PURCHASES_READ },
+  { to: "/admin/entregas", label: "Entregas", permission: PERMISSIONS.DELIVERIES_READ },
   { to: "/admin/productos", label: "Productos", permission: PERMISSIONS.CATALOG_READ },
   { to: "/admin/inventario", label: "Inventario", permission: PERMISSIONS.INVENTORY_READ },
   { to: "/admin/marcas", label: "Marcas", permission: PERMISSIONS.CATALOG_READ },

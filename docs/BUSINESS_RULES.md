@@ -12,15 +12,15 @@ Moneda: lempira (L), importes en centavos enteros. Zona horaria: America/Tegucig
 | ID | Regla | Estado |
 |---|---|---|
 | RN-01 | Encargo: adelanto obligatorio del 50 % del precio de venta; el 50 % restante al llegar el producto y antes de coordinar la entrega o envío. | Implementado en pedidos y pagos (con D-03 a D-06) |
-| RN-02 | Un encargo no avanza a adquisición sin adelanto verificado. | Etapa 3 |
-| RN-03 | No se cierra una entrega con saldo pendiente. | Etapa 3 |
+| RN-02 | Un encargo no avanza a adquisición sin adelanto verificado. | Implementado (Adquisiciones) |
+| RN-03 | No se cierra una entrega con saldo pendiente. | Implementado: programar, despachar y cerrar exigen saldo cero |
 | RN-04 | Cada pago es un registro independiente con tipo, monto, fecha, referencia, comprobante, estado y verificador. | Implementado (Pagos) |
 | RN-05 | Un comprobante enviado no es un pago verificado. | Implementado: los abonos quedan «por verificar» y no suman hasta verificarse |
 | RN-06 | Tiempo de adquisición estimado de 7 días, editable; no es garantía. | Configuración (`defaultLeadTimeDays = 7`, editable) |
 | RN-07 | ~~Política de pago de productos en stock: no definida.~~ | Reemplazada por D-03 |
-| RN-08 | Cancelaciones negociadas; sin devolución ni retención automática; se conserva el movimiento original. | Etapa 3 |
-| RN-09 | Una adquisición no se marca recibida sin confirmación del administrador. | Etapa 3 |
-| RN-10 | Trazabilidad Producto → Pedido → Adquisición → Recepción. | Etapa 3 |
+| RN-08 | Cancelaciones negociadas; sin devolución ni retención automática; se conserva el movimiento original. | Implementado (cancelar + registrar resolución) |
+| RN-09 | Una adquisición no se marca recibida sin confirmación del administrador. | Implementado |
+| RN-10 | Trazabilidad Producto → Pedido → Adquisición → Recepción. | Implementado (enlaces en ambos sentidos y movimientos de inventario con pedido y adquisición) |
 | RN-11 | Roles iniciales: Administrador y Participante. Permisos centralizados en el backend. | Implementado |
 | RN-12 | Categorías y marcas administrables sin tocar código. | Implementado (Marcas, Categorías; `npm run seed:catalog` crea las iniciales) |
 | RN-13 | El número de WhatsApp se configura, no se escribe en los componentes. | Implementado (Configuración + `VITE_WHATSAPP_NUMBER` de respaldo) |
@@ -84,4 +84,18 @@ Moneda: lempira (L), importes en centavos enteros. Zona horaria: America/Tegucig
 | T-27 | Mientras el adelanto no esté verificado, todo abono se clasifica como **adelanto**; después, como **saldo**. |
 | T-28 | Una referencia bancaria ya registrada (mismo banco y número, ignorando espacios y guiones) no se acepta otra vez, salvo que el abono anterior haya sido rechazado. |
 | T-29 | Métodos de pago disponibles por ahora: transferencia (exige referencia y comprobante), efectivo y otro (P-11). |
+
+## Decisiones técnicas de adquisiciones, entregas y cancelaciones (revisables)
+
+| ID | Decisión |
+|---|---|
+| T-30 | Una adquisición nace **solicitada** (no hay borrador): se registra cuando ya se le pidió al proveedor. Llegada estimada = días indicados, o los del proveedor, o los de Configuración (7). |
+| T-31 | Una línea de encargo debe coincidir en producto y cantidad con la línea del pedido, y no puede estar en dos adquisiciones activas. |
+| T-32 | La recepción puede ser parcial. Un encargo pasa a «recibido» cuando llegan todas sus unidades; lo recibido queda apartado para el cliente y su costo real se guarda en el pedido. |
+| T-33 | Una adquisición solo se cancela si aún no se recibió nada; sus encargos vuelven a «por encargar». |
+| T-34 | El pago al proveedor **no** se registra todavía en finanzas: queda pendiente de P-09. |
+| T-35 | La entrega se programa solo con el pedido pagado por completo («antes de coordinar su entrega»). Hay una sola entrega activa por pedido; una fallida se puede volver a despachar. |
+| T-36 | En una entrega nacional, el costo indicado actualiza el envío del pedido (D-06). Si eso deja saldo, el cambio se guarda pero la entrega no se programa hasta cobrarlo. |
+| T-37 | Cancelar libera lo apartado (stock y encargos recibidos). Lo encargado que llegue después de cancelar queda disponible en stock. No se cancela un pedido entregado ni uno con entrega activa. |
+| T-38 | Un abono enviado antes de cancelar puede verificarse después y entra en la negociación. La resolución se registra una vez: devuelto + retenido = pagado y verificado. Una devolución exige indicar cómo y cuándo se hizo, y genera un egreso en el libro; el ingreso original no se toca. |
 

@@ -6,10 +6,12 @@ import { noStore } from "../middleware/security-headers.js";
 import { createAuditRouter } from "./audit/audit.routes.js";
 import { createBrandsRouter, createCategoriesRouter, createProductsRouter } from "./catalog/catalog.routes.js";
 import { createCustomersRouter } from "./customers/customers.routes.js";
+import { createDeliveriesRouter } from "./deliveries/deliveries.routes.js";
 import { createFilesRouter } from "./files/files.routes.js";
 import { createInventoryRouter } from "./inventory/inventory.routes.js";
 import { createOrdersRouter } from "./orders/orders.routes.js";
 import { createPaymentsRouter } from "./payments/payments.routes.js";
+import { createPurchasesRouter } from "./purchases/purchases.routes.js";
 import { createRolesRouter } from "./roles/roles.routes.js";
 import { createSettingsRouter } from "./settings/settings.routes.js";
 import { createSuppliersRouter } from "./suppliers/suppliers.routes.js";
@@ -33,7 +35,9 @@ export function adminModules(): Array<{ path: string; router: Router }> {
     { path: "/suppliers", router: createSuppliersRouter() },
     { path: "/customers", router: createCustomersRouter() },
     { path: "/orders", router: createOrdersRouter() },
-    { path: "/payments", router: createPaymentsRouter() }
+    { path: "/payments", router: createPaymentsRouter() },
+    { path: "/purchases", router: createPurchasesRouter() },
+    { path: "/deliveries", router: createDeliveriesRouter() }
   ];
 }
 
