@@ -5,6 +5,7 @@ import { AppError, conflict, notFound } from "../../errors/app-error.js";
 import { RoleModel, SessionModel, UserModel, type RoleRecord, type UserRecord } from "../../models/index.js";
 import { hashPassword } from "../../security/password.js";
 import { writeAudit, type Actor } from "../../services/audit.js";
+import { escapeRegex } from "../query.js";
 
 type UserLike = Pick<UserRecord, "name" | "email" | "roleId" | "active" | "mustChangePassword" | "lastLoginAt" | "createdAt"> & { _id: Types.ObjectId };
 
@@ -25,9 +26,6 @@ function snapshot(user: UserLike) {
   return { name: user.name, email: user.email, roleId: user.roleId, active: user.active };
 }
 
-function escapeRegex(text: string): string {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
 
 export async function listUsers(query: { page: number; limit: number; q?: string | undefined; active?: "true" | "false" | undefined }): Promise<Page<UserView>> {
   const filter: Record<string, unknown> = {};

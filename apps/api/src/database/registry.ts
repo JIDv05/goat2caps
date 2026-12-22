@@ -1,7 +1,7 @@
 import type { Model } from "mongoose";
 import {
   AuditLogModel, BrandModel, CategoryModel, CounterModel, FileModel, InventoryModel, InventoryMovementModel,
-  LoginAttemptModel, ProductModel, RoleModel, SessionModel, SettingModel, UserModel
+  LoginAttemptModel, ProductModel, RoleModel, SessionModel, SettingModel, UserModel, SupplierModel, CustomerModel
 } from "../models/index.js";
 
 /**
@@ -21,7 +21,9 @@ export const REGISTERED_MODELS: ReadonlyArray<Model<any>> = [
   // Etapa 2: identidad, configuración y auditoría
   RoleModel, UserModel, SessionModel, LoginAttemptModel, CounterModel, SettingModel, AuditLogModel,
   // Etapa 3: archivos, catálogo e inventario
-  FileModel, BrandModel, CategoryModel, ProductModel, InventoryModel, InventoryMovementModel
+  FileModel, BrandModel, CategoryModel, ProductModel, InventoryModel, InventoryMovementModel,
+  // Etapa 3: proveedores y clientes
+  SupplierModel, CustomerModel
 ];
 
 /** Bucket de GridFS para los bytes de archivos (los metadatos están en `files`). */
@@ -40,7 +42,10 @@ export const CRITICAL_INDEXES: ReadonlyArray<{ collection: string; key: Record<s
   { collection: "products", key: { code: 1 } },
   { collection: "products", key: { slug: 1 } },
   { collection: "inventories", key: { productId: 1, variantId: 1 } },
-  { collection: "inventory_movements", key: { idempotencyKey: 1 } }
+  { collection: "inventory_movements", key: { idempotencyKey: 1 } },
+  { collection: "suppliers", key: { code: 1 } },
+  { collection: "suppliers", key: { nameKey: 1 } },
+  { collection: "customers", key: { code: 1 } }
 ];
 
 export const VALIDATORS: ReadonlyArray<CollectionValidator> = [

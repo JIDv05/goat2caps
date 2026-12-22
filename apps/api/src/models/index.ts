@@ -10,3 +10,5 @@ export * from "./inventory.js";
 export * from "./inventory-movement.js";
 export * from "./product.js";
 export * from "./taxonomy.js";
+export * from "./customer.js";
+export * from "./supplier.js";

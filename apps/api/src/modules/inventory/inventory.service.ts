@@ -6,6 +6,7 @@ import { inTransaction } from "../../database/transaction.js";
 import { AppError, conflict, notFound } from "../../errors/app-error.js";
 import { InventoryModel, InventoryMovementModel, ProductModel, UserModel } from "../../models/index.js";
 import { writeAudit, type Actor } from "../../services/audit.js";
+import { escapeRegex } from "../query.js";
 
 /**
  * Cómo cambia cada movimiento las existencias y qué condición debe cumplirse. La condición va en
@@ -182,9 +183,6 @@ export async function listMovements(productId: string, page: { page: number; lim
   return { items: await toMovementViews(movements), page: page.page, limit: page.limit, total };
 }
 
-function escapeRegex(text: string): string {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
 
 /** Existencias de todos los productos con marca y código. */
 export async function listInventory(query: {
