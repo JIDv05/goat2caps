@@ -10,7 +10,7 @@
 | ~~P-02b~~ | ~~¿La regla de saldo pendiente aplica también a ventas de stock?~~ | **Resuelto (dueño, 2026-12-22): igual que los encargos.** Ver D-03. | ✅ |
 | ~~P-03~~ | ~~Base y redondeo del 50 %~~ | **Resuelto (dueño, 2026-12-22): solo sobre el precio de las gorras, sin el envío.** Ver D-04. El redondeo de centavos impares queda como decisión técnica T-23. | ✅ |
 | ~~P-03b~~ | ~~¿Puede un pedido mezclar productos de stock y bajo pedido?~~ | **Resuelto (dueño, 2026-12-22): sí.** Ver D-02. | ✅ |
-| P-04 | ¿Se aceptan abonos parciales del adelanto/saldo? ¿Qué pasa con un sobrepago? | Permitir varios pagos; rechazar montos que excedan el saldo | 🔴 |
+| ~~P-04~~ | ~~¿Abonos parciales? ¿Sobrepagos?~~ | **Resuelto (dueño, 2026-12-22): sí, se aceptan varios abonos.** Ver D-05. Los montos mayores al saldo quedan como decisión técnica T-24. | ✅ |
 | P-05 | ¿Un producto pertenece a una o varias categorías? “New Era” aparece como marca y como categoría: ¿se mantiene así? | Varias categorías; se mantiene tal como lo indicó el dueño | 🟠 |
 | P-06 | Variantes (color, talla, diseño, acabado): ¿cada combinación es un producto distinto o una variante con su propio stock? | No implementar; se reserva `variantId` | 🟢 |
 | P-07 | ¿Qué es una “colección” en la portada (lanzamientos, drops, temporadas)? ¿La crea el administrador? | Etiquetas en el producto, administrables | 🟠 |

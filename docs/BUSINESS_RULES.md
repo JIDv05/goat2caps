@@ -33,6 +33,7 @@ Moneda: lempira (L), importes en centavos enteros. Zona horaria: America/Tegucig
 | D-02 | P-03b | 2026-12-22: un pedido puede mezclar productos en stock y por encargo. | Cada línea del pedido indica si sale del stock o se encarga al proveedor; las reglas de adquisición se aplican según la línea. |
 | D-03 | P-02, P-02b | 2026-12-22: los productos en stock se pagan «igual que encargos». | Todo pedido, de stock, por encargo o mixto, lleva adelanto del 50 % del precio de venta y el saldo se cobra antes de coordinar la entrega o el envío. No se cierra ninguna entrega con saldo pendiente. Reemplaza RN-07 (política de stock no definida). |
 | D-04 | P-03 | 2026-12-22: el 50 % se calcula «solo [sobre] las gorras». | Adelanto = 50 % de la suma de los precios de venta de los productos del pedido. El envío no entra en la base del adelanto. |
+| D-05 | P-04 | 2026-12-22: «sí, varios abonos». | El adelanto y el saldo pueden pagarse en varias transferencias. Cada abono es un pago independiente con su comprobante y su verificación. El pedido se confirma cuando la suma de abonos **verificados** alcanza el adelanto, y se libera para entrega cuando alcanza el total. |
 
 ## Decisiones técnicas de la Etapa 2 (revisables)
 
@@ -67,4 +68,4 @@ Moneda: lempira (L), importes en centavos enteros. Zona horaria: America/Tegucig
 | ID | Decisión |
 |---|---|
 | T-23 | Si el 50 % de un total da medio centavo (p. ej. L 1,199.99), el adelanto se redondea **hacia arriba** al centavo y el saldo es el resto, así adelanto + saldo = total exacto. Con precios en lempiras enteras o en .50 no hay redondeo. |
-
+| T-24 | Un abono que haría superar el total del pedido se rechaza con un aviso del saldo pendiente exacto. Si el cliente pagó de más, la diferencia se registra como devolución manual. |
