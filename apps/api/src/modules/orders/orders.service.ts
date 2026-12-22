@@ -10,7 +10,9 @@ import { nextCode } from "../../services/counters.js";
 import { applyMovement, clientIdempotencyKey } from "../inventory/inventory.service.js";
 import { toPaymentViews } from "../payments/payment-views.js";
 import { escapeRegex } from "../query.js";
+import { deliveriesOfOrder } from "../deliveries/deliveries.service.js";
 import { userNames } from "../users/names.js";
+import { cancellationView } from "./cancellation-view.js";
 import { refreshOrderStatus } from "./order-status.js";
 
 type OrderDoc = OrderRecord & { _id: Types.ObjectId };
@@ -84,6 +86,7 @@ export async function createOrder(input: CreateOrderInput, clientKey: string, ac
         stockReserved: false,
         procurementStatus: line.fulfillment === "ON_DEMAND" ? "PENDING" as const : null,
         purchaseId: null,
+        estimatedArrivalAt: null,
         receivedAt: null
       };
     });
@@ -131,19 +134,27 @@ export async function createOrder(input: CreateOrderInput, clientKey: string, ac
   return getOrder(orderId.toString());
 }
 
+/**
+ * Cambia el envío (D-06) y recalcula importes. Lo usan el pedido y la programación de una entrega
+ * nacional. El total nunca puede quedar por debajo de lo ya abonado.
+ */
+export function applyShipping(order: OrderRecord, shippingCents: bigint): void {
+  if (["IN_DELIVERY", "DELIVERED", "CANCELLED"].includes(order.status)) {
+    throw conflict("ORDER_LOCKED", "El pedido ya no admite cambios de envío");
+  }
+  applyTotals(order, shippingCents);
+  if (order.paidVerifiedCents + order.pendingVerificationCents > order.totalCents) {
+    throw conflict("TOTAL_BELOW_PAYMENTS", "El nuevo total quedaría por debajo de lo ya abonado");
+  }
+}
+
 /** El costo del envío nacional (D-06) puede fijarse después de registrar, mientras no se haya despachado. */
 export async function updateShipping(id: string, shipping: bigint | null, actor: Actor): Promise<OrderView> {
   await inTransaction(async (session) => {
     const order = await OrderModel.findById(id).session(session);
     if (!order) throw notFound("El pedido no existe");
-    if (["IN_DELIVERY", "DELIVERED", "CANCELLED"].includes(order.status)) {
-      throw conflict("ORDER_LOCKED", "El pedido ya no admite cambios de envío");
-    }
     const before = amountsSnapshot(order);
-    applyTotals(order, shipping ?? 0n);
-    if (order.paidVerifiedCents + order.pendingVerificationCents > order.totalCents) {
-      throw conflict("TOTAL_BELOW_PAYMENTS", "El nuevo total quedaría por debajo de lo ya abonado");
-    }
+    applyShipping(order, shipping ?? 0n);
     refreshOrderStatus(order, actor.userId);
     await order.save({ session });
     await writeAudit(actor, { action: "order.shipping_updated", entity: "order", entityId: order._id, before, after: amountsSnapshot(order) }, session);
@@ -155,8 +166,12 @@ export async function getOrder(id: string): Promise<OrderView> {
   const order = await OrderModel.findById(id).lean();
   if (!order) throw notFound("El pedido no existe");
   const payments = await PaymentModel.find({ orderId: order._id }).sort({ createdAt: 1 }).lean();
-  const names = await userNames(order.statusHistory.map((entry) => entry.by));
-  return toOrderView(order, await toPaymentViews(payments, new Map([[order._id.toString(), order]])), names);
+  const names = await userNames([
+    ...order.statusHistory.map((entry) => entry.by), order.cancellation?.cancelledBy ?? null, order.cancellation?.resolvedBy ?? null
+  ]);
+  const view = toOrderView(order, await toPaymentViews(payments, new Map([[order._id.toString(), order]])), names);
+  view.deliveries = await deliveriesOfOrder(order._id);
+  return view;
 }
 
 function toOrderView(order: OrderDoc, payments: OrderView["payments"], names: Map<string, string>): OrderView {
@@ -177,7 +192,10 @@ function toOrderView(order: OrderDoc, payments: OrderView["payments"], names: Ma
       unitPriceCents: item.unitPriceCents.toString(),
       lineTotalCents: item.lineTotalCents.toString(),
       stockReserved: item.stockReserved,
-      procurementStatus: item.procurementStatus
+      procurementStatus: item.procurementStatus,
+      purchaseId: item.purchaseId?.toString() ?? null,
+      estimatedArrivalAt: item.estimatedArrivalAt?.toISOString() ?? null,
+      receivedAt: item.receivedAt?.toISOString() ?? null
     })),
     subtotalCents: order.subtotalCents.toString(),
     shippingCents: order.shippingCents.toString(),
@@ -190,6 +208,8 @@ function toOrderView(order: OrderDoc, payments: OrderView["payments"], names: Ma
     fullyPaidAt: order.fullyPaidAt?.toISOString() ?? null,
     notes: order.notes,
     payments,
+    cancellation: order.cancellation ? cancellationView(order.cancellation, names) : null,
+    deliveries: [],
     statusHistory: order.statusHistory.map((entry) => ({
       from: entry.from, to: entry.to, at: entry.at.toISOString(), by: entry.by ? names.get(entry.by.toString()) ?? null : null
     })),

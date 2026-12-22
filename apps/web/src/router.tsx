@@ -7,6 +7,10 @@ import { NewOrderPage } from "./admin/features/orders/NewOrderPage.js";
 import { OrderDetailPage } from "./admin/features/orders/OrderDetailPage.js";
 import { OrdersPage } from "./admin/features/orders/OrdersPage.js";
 import { PaymentsPage } from "./admin/features/payments/PaymentsPage.js";
+import { DeliveriesPage } from "./admin/features/deliveries/DeliveriesPage.js";
+import { NewPurchasePage } from "./admin/features/purchases/NewPurchasePage.js";
+import { PurchaseDetailPage } from "./admin/features/purchases/PurchaseDetailPage.js";
+import { PurchasesPage } from "./admin/features/purchases/PurchasesPage.js";
 import { SuppliersPage } from "./admin/features/suppliers/SuppliersPage.js";
 import { InventoryPage } from "./admin/features/inventory/InventoryPage.js";
 import { ProductFormPage } from "./admin/features/products/ProductFormPage.js";
@@ -36,6 +40,10 @@ export const routes = [
           { path: "pedidos", element: <RequirePermission permission={PERMISSIONS.ORDERS_READ}><OrdersPage /></RequirePermission> },
           { path: "pedidos/nuevo", element: <RequirePermission permission={PERMISSIONS.ORDERS_WRITE}><NewOrderPage /></RequirePermission> },
           { path: "pedidos/:id", element: <RequirePermission permission={PERMISSIONS.ORDERS_READ}><OrderDetailPage /></RequirePermission> },
+          { path: "adquisiciones", element: <RequirePermission permission={PERMISSIONS.PURCHASES_READ}><PurchasesPage /></RequirePermission> },
+          { path: "adquisiciones/nueva", element: <RequirePermission permission={PERMISSIONS.PURCHASES_WRITE}><NewPurchasePage /></RequirePermission> },
+          { path: "adquisiciones/:id", element: <RequirePermission permission={PERMISSIONS.PURCHASES_READ}><PurchaseDetailPage /></RequirePermission> },
+          { path: "entregas", element: <RequirePermission permission={PERMISSIONS.DELIVERIES_READ}><DeliveriesPage /></RequirePermission> },
           { path: "pagos", element: <RequirePermission permission={PERMISSIONS.PAYMENTS_READ}><PaymentsPage /></RequirePermission> },
           { path: "productos", element: <RequirePermission permission={PERMISSIONS.CATALOG_READ}><ProductsPage /></RequirePermission> },
           { path: "productos/:id", element: <RequirePermission permission={PERMISSIONS.CATALOG_READ}><ProductFormPage /></RequirePermission> },

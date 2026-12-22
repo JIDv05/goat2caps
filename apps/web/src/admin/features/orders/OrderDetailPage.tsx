@@ -9,7 +9,10 @@ import { useAuth } from "../../../lib/auth.js";
 import { formatDateTime, formatPhone } from "../../../lib/format.js";
 import { centsToInput, formatCents } from "../../../lib/money.js";
 import { whatsappLink } from "../../../lib/whatsapp.js";
+import { DeliveryCard } from "../deliveries/DeliveryCard.js";
+import { NewDeliveryForm } from "../deliveries/NewDeliveryForm.js";
 import { PaymentCard } from "../payments/PaymentCard.js";
+import { CancelOrderCard, CancellationSummary } from "./CancellationPanel.js";
 import { OrderStatusBadge } from "./OrderStatusBadge.js";
 import { RegisterPaymentForm } from "./RegisterPaymentForm.js";
 
@@ -18,7 +21,10 @@ const NEXT_STEP: Partial<Record<OrderView["status"], string>> = {
   CONFIRMED: "Adelanto verificado. Falta que llegue lo encargado al proveedor.",
   IN_ACQUISITION: "Esperando la mercadería del proveedor.",
   AWAITING_BALANCE: "Todo está disponible: cobra el saldo antes de coordinar la entrega.",
-  READY_FOR_DELIVERY: "Pagado por completo: se puede coordinar la entrega."
+  READY_FOR_DELIVERY: "Pagado por completo: se puede coordinar la entrega.",
+  IN_DELIVERY: "En camino al cliente.",
+  DELIVERED: "Entregado.",
+  CANCELLED: "Pedido cancelado."
 };
 
 export function OrderDetailPage() {
@@ -27,9 +33,9 @@ export function OrderDetailPage() {
   const queryClient = useQueryClient();
   const order = useQuery({ queryKey: ["admin", "orders", "detail", id], queryFn: () => http.get<OrderView>(`/api/admin/orders/${id}`) });
   const [paying, setPaying] = useState(false);
+  const [scheduling, setScheduling] = useState(false);
   const refresh = () => {
-    void queryClient.invalidateQueries({ queryKey: ["admin", "orders"] });
-    void queryClient.invalidateQueries({ queryKey: ["admin", "payments"] });
+    for (const key of ["orders", "payments", "deliveries", "inventory", "purchases"]) void queryClient.invalidateQueries({ queryKey: ["admin", key] });
   };
 
   if (order.isPending) return <Spinner />;
@@ -66,7 +72,8 @@ export function OrderDetailPage() {
                   </div>
                   {item.fulfillment === "STOCK"
                     ? <Badge tone={item.stockReserved ? "success" : "neutral"}>{item.stockReserved ? "Apartado de stock" : "Stock"}</Badge>
-                    : <Badge tone={item.procurementStatus === "RECEIVED" ? "success" : "warning"}>{item.procurementStatus === "RECEIVED" ? "Encargo recibido" : item.procurementStatus === "REQUESTED" ? "Encargo solicitado" : "Por encargar"}</Badge>}
+                    : <Badge tone={item.procurementStatus === "RECEIVED" ? "success" : "warning"}>{item.procurementStatus === "RECEIVED" ? "Encargo recibido" : item.procurementStatus === "REQUESTED" ? `Solicitado · llega ~${item.estimatedArrivalAt ? formatDateTime(item.estimatedArrivalAt).split(",")[0] : ""}` : "Por encargar"}</Badge>}
+                  {item.purchaseId && <Link to={`/admin/adquisiciones/${item.purchaseId}`} className="text-xs text-accent">Ver adquisición</Link>}
                   <span className="font-semibold">{formatCents(item.lineTotalCents)}</span>
                 </li>
               ))}
@@ -84,6 +91,17 @@ export function OrderDetailPage() {
             </div>
             {data.payments.length === 0 && <p className="text-sm text-muted">Sin abonos todavía.</p>}
           </Card>
+          {(data.deliveries.length > 0 || data.status === "READY_FOR_DELIVERY") && (
+            <Card
+              title="Entrega"
+              actions={data.status === "READY_FOR_DELIVERY" && !data.deliveries.some((delivery) => ["SCHEDULED", "IN_TRANSIT", "FAILED"].includes(delivery.status)) && auth.can("deliveries:write") && (
+                <Button variant={scheduling ? "ghost" : "primary"} onClick={() => setScheduling(!scheduling)}>{scheduling ? "Cerrar" : "Programar entrega"}</Button>
+              )}
+            >
+              {scheduling && <div className="mb-5 rounded-lg border border-line p-4"><NewDeliveryForm order={data} onDone={() => { setScheduling(false); refresh(); }} /></div>}
+              <div className="space-y-3">{data.deliveries.map((delivery) => <DeliveryCard key={delivery.id} delivery={delivery} onChanged={refresh} />)}</div>
+            </Card>
+          )}
           <Card title="Historial">
             <ol className="space-y-2 text-sm">
               {data.statusHistory.map((entry, index) => (
@@ -103,9 +121,15 @@ export function OrderDetailPage() {
               <div className="flex justify-between"><dt className="text-muted">Adelanto requerido</dt><dd>{formatCents(data.depositRequiredCents)}</dd></div>
               <div className="flex justify-between text-success"><dt>Pagado (verificado)</dt><dd>{formatCents(data.paidVerifiedCents)}</dd></div>
               {data.pendingVerificationCents !== "0" && <div className="flex justify-between text-warning"><dt>Por verificar</dt><dd>{formatCents(data.pendingVerificationCents)}</dd></div>}
-              <div className="flex justify-between border-t border-line pt-2"><dt className="font-semibold">Saldo</dt><dd className="font-display text-2xl text-accent">{formatCents(data.balanceDueCents)}</dd></div>
+              <div className="flex justify-between border-t border-line pt-2">
+                <dt className="font-semibold">Saldo</dt>
+                {data.status === "CANCELLED"
+                  ? <dd className="text-sm text-muted">No se cobra (cancelado)</dd>
+                  : <dd className="font-display text-2xl text-accent">{formatCents(data.balanceDueCents)}</dd>}
+              </div>
             </dl>
           </Card>
+          {data.cancellation && <CancellationSummary order={data} onDone={refresh} />}
           <Card title="Cliente">
             <p className="font-semibold">{data.customer.name}</p>
             <p className="text-sm text-muted">{data.customer.code} · {formatPhone(data.customer.phone)}</p>
@@ -117,6 +141,7 @@ export function OrderDetailPage() {
             </div>
             {data.notes && <p className="mt-3 text-sm text-muted">{data.notes}</p>}
           </Card>
+          {!closed && data.status !== "IN_DELIVERY" && auth.can("orders:cancel") && <CancelOrderCard order={data} onDone={refresh} />}
         </div>
       </div>
     </>
