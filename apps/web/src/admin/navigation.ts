@@ -15,6 +15,8 @@ export const ADMIN_NAV: NavItem[] = [
   { to: "/admin/inventario", label: "Inventario", permission: PERMISSIONS.INVENTORY_READ },
   { to: "/admin/marcas", label: "Marcas", permission: PERMISSIONS.CATALOG_READ },
   { to: "/admin/categorias", label: "Categorías", permission: PERMISSIONS.CATALOG_READ },
+  { to: "/admin/proveedores", label: "Proveedores", permission: PERMISSIONS.SUPPLIERS_READ },
+  { to: "/admin/clientes", label: "Clientes", permission: PERMISSIONS.CUSTOMERS_READ },
   { to: "/admin/usuarios", label: "Usuarios", permission: PERMISSIONS.USERS_MANAGE },
   { to: "/admin/roles", label: "Roles y permisos", permission: PERMISSIONS.ROLES_MANAGE },
   { to: "/admin/auditoria", label: "Auditoría", permission: PERMISSIONS.AUDIT_READ },
