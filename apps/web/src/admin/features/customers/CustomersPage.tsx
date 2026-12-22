@@ -1,13 +1,16 @@
 import { useState, type FormEvent } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { HONDURAS_DEPARTMENTS, type CustomerView, type Page } from "@goat2caps/shared";
+import { HONDURAS_DEPARTMENTS, type CustomerView, type OrderSummaryView, type Page } from "@goat2caps/shared";
+import { Link } from "react-router";
 import { Button } from "../../../components/ui/Button.js";
 import { Drawer } from "../../../components/ui/Drawer.js";
 import { Alert, Badge, Card, PageHeader, Spinner } from "../../../components/ui/Feedback.js";
 import { SelectField, TextField } from "../../../components/ui/Field.js";
 import { ApiError, errorMessage, http } from "../../../lib/api-client.js";
 import { useAuth } from "../../../lib/auth.js";
-import { formatPhone } from "../../../lib/format.js";
+import { formatDateTime, formatPhone } from "../../../lib/format.js";
+import { formatCents } from "../../../lib/money.js";
+import { OrderStatusBadge } from "../orders/OrderStatusBadge.js";
 import { whatsappLink } from "../../../lib/whatsapp.js";
 
 const KEY = ["admin", "customers"];
@@ -35,7 +38,7 @@ export function CustomersPage() {
     <>
       <PageHeader
         title="Clientes"
-        description="Clientes registrados por el equipo (no necesitan cuenta en la tienda). El historial de pedidos aparecerá aquí cuando se habilite Pedidos."
+        description="Clientes registrados por el equipo (no necesitan cuenta en la tienda)."
         actions={canWrite && <Button onClick={() => setEditing("new")}>Nuevo cliente</Button>}
       />
       <Card>
@@ -143,6 +146,33 @@ function CustomerDrawer({ customer, canWrite, onClose }: { customer: CustomerVie
           </div>
         )}
       </form>
+      {customer && <CustomerOrders customerId={customer.id} />}
     </Drawer>
+  );
+}
+
+function CustomerOrders({ customerId }: { customerId: string }) {
+  const auth = useAuth();
+  const orders = useQuery({
+    queryKey: ["admin", "orders", "customer", customerId],
+    queryFn: () => http.get<Page<OrderSummaryView>>(`/api/admin/orders?customerId=${customerId}&limit=50`),
+    enabled: auth.can("orders:read")
+  });
+  if (!auth.can("orders:read")) return null;
+  return (
+    <section className="mt-8 border-t border-line pt-6">
+      <h3 className="mb-3 font-display text-xl uppercase">Historial de pedidos</h3>
+      {orders.isPending && <Spinner />}
+      <ul className="divide-y divide-line text-sm">
+        {orders.data?.items.map((order) => (
+          <li key={order.id} className="flex flex-wrap items-center gap-2 py-2">
+            <Link to={`/admin/pedidos/${order.id}`} className="font-semibold hover:text-accent">{order.code}</Link>
+            <OrderStatusBadge status={order.status} />
+            <span className="ml-auto text-muted">{formatDateTime(order.createdAt)} · {formatCents(order.totalCents)}</span>
+          </li>
+        ))}
+      </ul>
+      {orders.data?.items.length === 0 && <p className="text-sm text-muted">Todavía no tiene pedidos.</p>}
+    </section>
   );
 }

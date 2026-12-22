@@ -11,11 +11,11 @@ Moneda: lempira (L), importes en centavos enteros. Zona horaria: America/Tegucig
 
 | ID | Regla | Estado |
 |---|---|---|
-| RN-01 | Encargo: adelanto obligatorio del 50 % del precio de venta; el 50 % restante al llegar el producto y antes de coordinar la entrega o envío. | Configuración guardada (`onDemandDepositBps = 5000`, no editable). Lógica en Etapa 3. |
+| RN-01 | Encargo: adelanto obligatorio del 50 % del precio de venta; el 50 % restante al llegar el producto y antes de coordinar la entrega o envío. | Implementado en pedidos y pagos (con D-03 a D-06) |
 | RN-02 | Un encargo no avanza a adquisición sin adelanto verificado. | Etapa 3 |
 | RN-03 | No se cierra una entrega con saldo pendiente. | Etapa 3 |
-| RN-04 | Cada pago es un registro independiente con tipo, monto, fecha, referencia, comprobante, estado y verificador. | Etapa 3 |
-| RN-05 | Un comprobante enviado no es un pago verificado. | Etapa 3 (permiso `payments:verify` ya existe) |
+| RN-04 | Cada pago es un registro independiente con tipo, monto, fecha, referencia, comprobante, estado y verificador. | Implementado (Pagos) |
+| RN-05 | Un comprobante enviado no es un pago verificado. | Implementado: los abonos quedan «por verificar» y no suman hasta verificarse |
 | RN-06 | Tiempo de adquisición estimado de 7 días, editable; no es garantía. | Configuración (`defaultLeadTimeDays = 7`, editable) |
 | RN-07 | ~~Política de pago de productos en stock: no definida.~~ | Reemplazada por D-03 |
 | RN-08 | Cancelaciones negociadas; sin devolución ni retención automática; se conserva el movimiento original. | Etapa 3 |
@@ -79,3 +79,9 @@ Moneda: lempira (L), importes en centavos enteros. Zona horaria: America/Tegucig
 |---|---|
 | T-23 | Si el 50 % de un total da medio centavo (p. ej. L 1,199.99), el adelanto se redondea **hacia arriba** al centavo y el saldo es el resto, así adelanto + saldo = total exacto. Con precios en lempiras enteras o en .50 no hay redondeo. |
 | T-24 | Un abono que haría superar el total del pedido se rechaza con un aviso del saldo pendiente exacto. Si el cliente pagó de más, la diferencia se registra como devolución manual. |
+| T-25 | Las gorras de **stock** se apartan al **registrar** el pedido (no al verificar el adelanto): así nadie más las vende mientras el cliente transfiere. Si no hay unidades suficientes, el pedido no se registra. Se liberan al cancelar (próximo módulo). |
+| T-26 | Los precios de un pedido salen del catálogo y quedan fijados en el pedido; cambiar después el precio del producto no altera pedidos ya registrados. Precios negociados o descuentos siguen pendientes (P-10). |
+| T-27 | Mientras el adelanto no esté verificado, todo abono se clasifica como **adelanto**; después, como **saldo**. |
+| T-28 | Una referencia bancaria ya registrada (mismo banco y número, ignorando espacios y guiones) no se acepta otra vez, salvo que el abono anterior haya sido rechazado. |
+| T-29 | Métodos de pago disponibles por ahora: transferencia (exige referencia y comprobante), efectivo y otro (P-11). |
+
