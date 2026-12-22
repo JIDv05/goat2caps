@@ -1,16 +1,17 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { FileView, PurchaseView } from "@goat2caps/shared";
+import { PAYMENT_METHOD_LABELS, PAYMENT_METHODS, type FileView, type PaymentMethod, type PurchaseView, type SupplierPaymentView } from "@goat2caps/shared";
 import { Button } from "../../../components/ui/Button.js";
 import { Alert, Card, Notice, PageHeader, Spinner } from "../../../components/ui/Feedback.js";
-import { TextField } from "../../../components/ui/Field.js";
+import { SelectField, TextField } from "../../../components/ui/Field.js";
 import { ProofUpload } from "../../../components/ui/ProofUpload.js";
 import { errorMessage, http } from "../../../lib/api-client.js";
 import { useAuth } from "../../../lib/auth.js";
+import { formatDate, hondurasToday } from "../../../lib/dates.js";
 import { formatDateTime } from "../../../lib/format.js";
 import { useIdempotencyKey } from "../../../lib/idempotency.js";
-import { formatCents } from "../../../lib/money.js";
+import { centsToInput, formatCents } from "../../../lib/money.js";
 import { whatsappLink } from "../../../lib/whatsapp.js";
 import { PurchaseStatusBadge } from "./PurchasesPage.js";
 
@@ -59,8 +60,8 @@ export function PurchaseDetailPage() {
         <div className="space-y-6">
           <Card title="Costo">
             <p className="font-display text-3xl">{formatCents(data.totalCostCents)}</p>
-            <p className="mt-1 text-xs text-muted">El registro del pago al proveedor en finanzas está pendiente de definir (P-09).</p>
           </Card>
+          <SupplierPaymentsCard purchase={data} canWrite={auth.can("purchases:write")} onDone={() => { refresh(); void queryClient.invalidateQueries({ queryKey: ["admin", "finance"] }); }} />
           {open && auth.can("purchases:write") && <EtaForm purchase={data} onDone={refresh} />}
           <ProofsCard purchase={data} canWrite={auth.can("purchases:write")} onDone={refresh} />
           {data.etaHistory.length > 0 && (
@@ -168,5 +169,85 @@ function CancelPurchase({ purchase, onDone }: { purchase: PurchaseView; onDone: 
         <Button variant="danger" disabled={reason.trim().length < 5 || cancel.isPending} onClick={() => cancel.mutate()}>Cancelar adquisición</Button>
       </div>
     </Card>
+  );
+}
+
+/**
+ * Pagos al proveedor: se anotan cuando ocurren (el momento y la forma siguen abiertos, P-09).
+ * Cada pago es un egreso en finanzas; uno mal anotado se anula, no se borra.
+ */
+function SupplierPaymentsCard({ purchase, canWrite, onDone }: { purchase: PurchaseView; canWrite: boolean; onDone: () => void }) {
+  const key = useIdempotencyKey();
+  const remaining = BigInt(purchase.totalCostCents) - BigInt(purchase.supplierPaidCents);
+  const [open, setOpen] = useState(false);
+  const [amount, setAmount] = useState("");
+  const [paidAt, setPaidAt] = useState(hondurasToday);
+  const [method, setMethod] = useState<PaymentMethod>("BANK_TRANSFER");
+  const [reference, setReference] = useState("");
+  const [proofs, setProofs] = useState<FileView[]>([]);
+  const register = useMutation({
+    mutationFn: () => http.post<PurchaseView>(`/api/admin/purchases/${purchase.id}/supplier-payments`, {
+      amount, paidAt, method, ...(reference.trim() ? { reference: reference.trim() } : {}), proofFileIds: proofs.map((proof) => proof.id)
+    }, { idempotencyKey: key.current() }),
+    onSuccess: () => { key.renew(); setOpen(false); setAmount(""); setReference(""); setProofs([]); onDone(); }
+  });
+  const canPay = canWrite && purchase.status !== "CANCELLED" && remaining > 0n;
+  return (
+    <Card title="Pagos al proveedor">
+      <dl className="mb-3 space-y-1 text-sm">
+        <div className="flex justify-between"><dt className="text-muted">Pagado</dt><dd className="font-semibold tabular-nums">{formatCents(purchase.supplierPaidCents)}</dd></div>
+        <div className="flex justify-between"><dt className="text-muted">Pendiente</dt><dd className={`font-semibold tabular-nums ${remaining > 0n ? "text-warning" : "text-success"}`}>{formatCents(remaining.toString())}</dd></div>
+      </dl>
+      <ul className="space-y-3 text-sm">
+        {purchase.supplierPayments.map((payment) => <SupplierPaymentRow key={payment.id} purchaseId={purchase.id} payment={payment} canWrite={canWrite} onDone={onDone} />)}
+      </ul>
+      {canPay && !open && <Button variant="secondary" className="mt-3" onClick={() => { setAmount(centsToInput(remaining.toString())); setOpen(true); }}>Registrar pago</Button>}
+      {open && (
+        <div className="mt-3 space-y-3">
+          <TextField label="Monto pagado (L)" inputMode="decimal" value={amount} onChange={(event) => setAmount(event.target.value)} />
+          <TextField label="Fecha del pago" type="date" value={paidAt} onChange={(event) => setPaidAt(event.target.value)} />
+          <SelectField label="Método" value={method} onChange={(event) => setMethod(event.target.value as PaymentMethod)}>
+            {PAYMENT_METHODS.map((value) => <option key={value} value={value}>{PAYMENT_METHOD_LABELS[value]}</option>)}
+          </SelectField>
+          <TextField label="Referencia (opcional)" value={reference} onChange={(event) => setReference(event.target.value)} />
+          <ProofUpload endpoint="/api/admin/purchases/proofs" files={proofs} onChange={setProofs} />
+          {register.error && <Alert>{errorMessage(register.error)}</Alert>}
+          <div className="flex gap-2">
+            <Button disabled={register.isPending || amount.trim() === ""} onClick={() => register.mutate()}>Guardar pago</Button>
+            <Button variant="ghost" onClick={() => setOpen(false)}>Volver</Button>
+          </div>
+        </div>
+      )}
+    </Card>
+  );
+}
+
+function SupplierPaymentRow({ purchaseId, payment, canWrite, onDone }: { purchaseId: string; payment: SupplierPaymentView; canWrite: boolean; onDone: () => void }) {
+  const [voiding, setVoiding] = useState(false);
+  const [reason, setReason] = useState("");
+  const voidPayment = useMutation({ mutationFn: () => http.post(`/api/admin/purchases/${purchaseId}/supplier-payments/${payment.id}/void`, { reason }), onSuccess: () => { setVoiding(false); onDone(); } });
+  const voided = payment.status === "VOIDED";
+  return (
+    <li>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className={`font-semibold tabular-nums ${voided ? "text-muted line-through" : ""}`}>{formatCents(payment.amountCents)}</p>
+          <p className="text-xs text-muted">{formatDate(payment.paidAt)} · {PAYMENT_METHOD_LABELS[payment.method as PaymentMethod] ?? payment.method}{payment.reference && ` · ${payment.reference}`}</p>
+          {payment.proofs.map((proof, index) => <a key={proof.fileId} href={proof.url} target="_blank" rel="noreferrer" className="mr-3 text-xs text-accent">Comprobante {index + 1}</a>)}
+          {voided && <p className="text-xs text-accent">Anulado: {payment.voidReason}</p>}
+        </div>
+        {!voided && canWrite && !voiding && <Button variant="ghost" className="px-2 py-1 text-xs" onClick={() => setVoiding(true)}>Anular</Button>}
+      </div>
+      {voiding && (
+        <div className="mt-2 space-y-2">
+          <TextField label="Motivo de la anulación" value={reason} onChange={(event) => setReason(event.target.value)} />
+          {voidPayment.error && <Alert>{errorMessage(voidPayment.error)}</Alert>}
+          <div className="flex gap-2">
+            <Button variant="danger" disabled={reason.trim().length < 5 || voidPayment.isPending} onClick={() => voidPayment.mutate()}>Anular pago</Button>
+            <Button variant="ghost" onClick={() => setVoiding(false)}>Volver</Button>
+          </div>
+        </div>
+      )}
+    </li>
   );
 }

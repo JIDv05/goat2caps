@@ -3,6 +3,9 @@ import { PERMISSIONS } from "@goat2caps/shared";
 import { AuditPage } from "./admin/features/audit/AuditPage.js";
 import { TaxonomyPage } from "./admin/features/catalog/TaxonomyPage.js";
 import { CustomersPage } from "./admin/features/customers/CustomersPage.js";
+import { ExpensesPage } from "./admin/features/expenses/ExpensesPage.js";
+import { FinancePage } from "./admin/features/finance/FinancePage.js";
+import { ReportsPage } from "./admin/features/reports/ReportsPage.js";
 import { NewOrderPage } from "./admin/features/orders/NewOrderPage.js";
 import { OrderDetailPage } from "./admin/features/orders/OrderDetailPage.js";
 import { OrdersPage } from "./admin/features/orders/OrdersPage.js";
@@ -45,6 +48,9 @@ export const routes = [
           { path: "adquisiciones/:id", element: <RequirePermission permission={PERMISSIONS.PURCHASES_READ}><PurchaseDetailPage /></RequirePermission> },
           { path: "entregas", element: <RequirePermission permission={PERMISSIONS.DELIVERIES_READ}><DeliveriesPage /></RequirePermission> },
           { path: "pagos", element: <RequirePermission permission={PERMISSIONS.PAYMENTS_READ}><PaymentsPage /></RequirePermission> },
+          { path: "gastos", element: <RequirePermission permission={PERMISSIONS.EXPENSES_READ}><ExpensesPage /></RequirePermission> },
+          { path: "finanzas", element: <RequirePermission permission={PERMISSIONS.FINANCE_READ}><FinancePage /></RequirePermission> },
+          { path: "reportes", element: <RequirePermission permission={PERMISSIONS.REPORTS_VIEW}><ReportsPage /></RequirePermission> },
           { path: "productos", element: <RequirePermission permission={PERMISSIONS.CATALOG_READ}><ProductsPage /></RequirePermission> },
           { path: "productos/:id", element: <RequirePermission permission={PERMISSIONS.CATALOG_READ}><ProductFormPage /></RequirePermission> },
           { path: "inventario", element: <RequirePermission permission={PERMISSIONS.INVENTORY_READ}><InventoryPage /></RequirePermission> },

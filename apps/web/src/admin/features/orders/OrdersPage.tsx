@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { ORDER_STATUSES, ORDER_STATUS_LABELS, type OrderSummaryView, type Page } from "@goat2caps/shared";
 import { Button } from "../../../components/ui/Button.js";
@@ -15,7 +15,11 @@ const LIMIT = 50;
 export function OrdersPage() {
   const auth = useAuth();
   const [q, setQ] = useState("");
-  const [status, setStatus] = useState("");
+  const [searchParams] = useSearchParams();
+  const [status, setStatus] = useState(() => {
+    const initial = searchParams.get("status") ?? "";
+    return (ORDER_STATUSES as readonly string[]).includes(initial) ? initial : "";
+  });
   const [page, setPage] = useState(1);
   const params = new URLSearchParams({ page: String(page), limit: String(LIMIT) });
   if (q) params.set("q", q);
