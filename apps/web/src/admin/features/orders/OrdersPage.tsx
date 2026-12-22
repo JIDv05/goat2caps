@@ -63,7 +63,7 @@ export function OrdersPage() {
                     {order.pendingVerificationCents !== "0" && <Badge tone="warning">Abono por verificar</Badge>}
                   </td>
                   <td className="text-right">{formatCents(order.totalCents)}</td>
-                  <td className="text-right font-semibold">{order.balanceDueCents === "0" ? "—" : formatCents(order.balanceDueCents)}</td>
+                  <td className="text-right font-semibold">{order.balanceDueCents === "0" || order.status === "CANCELLED" ? "—" : formatCents(order.balanceDueCents)}</td>
                 </tr>
               ))}
             </tbody>
