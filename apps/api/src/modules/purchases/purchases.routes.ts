@@ -1,7 +1,7 @@
 import express, { Router, type Request, type Response } from "express";
 import {
   AttachPurchaseProofSchema, CancelPurchaseSchema, CreatePurchaseSchema, FILE_RULES, ListPurchasesQuerySchema, PERMISSIONS,
-  ReceivePurchaseSchema, UpdatePurchaseEtaSchema
+  ReceivePurchaseSchema, RegisterSupplierPaymentSchema, UpdatePurchaseEtaSchema, VoidSchema
 } from "@goat2caps/shared";
 import { actorOf } from "../../middleware/authenticate.js";
 import { requirePermission } from "../../middleware/require-permission.js";
@@ -12,6 +12,7 @@ import { objectIdParam } from "../params.js";
 import {
   attachProofs, cancelPurchase, createPurchase, getPurchase, listPurchases, pendingProcurement, receivePurchase, updateEta
 } from "./purchases.service.js";
+import { registerSupplierPayment, voidSupplierPayment } from "./supplier-payments.service.js";
 
 /** /api/admin/purchases — adquisiciones a proveedores y su recepción. */
 export function createPurchasesRouter(): Router {
@@ -71,6 +72,19 @@ export function createPurchasesRouter(): Router {
     const id = objectIdParam(request, "id", notFoundMessage);
     const input = parseInput(CancelPurchaseSchema, request.body, "INVALID_CANCELLATION");
     response.json({ data: await cancelPurchase(id, input.reason, actorOf(request)) });
+  });
+  // Pagos al proveedor (egresos). Momento y forma siguen abiertos (P-09): se registran cuando ocurren.
+  router.post("/:id/supplier-payments", write, async (request: Request, response: Response) => {
+    const id = objectIdParam(request, "id", notFoundMessage);
+    const key = idempotencyKeyOf(request);
+    const input = parseInput(RegisterSupplierPaymentSchema, request.body, "INVALID_SUPPLIER_PAYMENT");
+    response.status(201).json({ data: await registerSupplierPayment(id, input, key, actorOf(request)) });
+  });
+  router.post("/:id/supplier-payments/:paymentId/void", write, async (request: Request, response: Response) => {
+    const id = objectIdParam(request, "id", notFoundMessage);
+    const paymentId = objectIdParam(request, "paymentId", "El pago no existe");
+    const input = parseInput(VoidSchema, request.body, "INVALID_VOID");
+    response.json({ data: await voidSupplierPayment(id, paymentId, input.reason, actorOf(request)) });
   });
   return router;
 }

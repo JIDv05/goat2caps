@@ -17,3 +17,4 @@ export * from "./order.js";
 export * from "./payment.js";
 export * from "./purchase.js";
 export * from "./delivery.js";
+export * from "./expense.js";

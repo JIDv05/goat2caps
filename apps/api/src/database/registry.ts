@@ -2,7 +2,7 @@ import type { Model } from "mongoose";
 import {
   AuditLogModel, BrandModel, CategoryModel, CounterModel, FileModel, InventoryModel, InventoryMovementModel,
   LoginAttemptModel, ProductModel, RoleModel, SessionModel, SettingModel, UserModel, SupplierModel, CustomerModel,
-  OrderModel, PaymentModel, FinancialMovementModel, PurchaseModel, DeliveryModel
+  OrderModel, PaymentModel, FinancialMovementModel, PurchaseModel, DeliveryModel, ExpenseModel
 } from "../models/index.js";
 
 /**
@@ -28,7 +28,9 @@ export const REGISTERED_MODELS: ReadonlyArray<Model<any>> = [
   // Etapa 3: pedidos y pagos
   OrderModel, PaymentModel, FinancialMovementModel,
   // Etapa 3: adquisiciones y entregas
-  PurchaseModel, DeliveryModel
+  PurchaseModel, DeliveryModel,
+  // Etapa 3: gastos
+  ExpenseModel
 ];
 
 /** Bucket de GridFS para los bytes de archivos (los metadatos están en `files`). */
@@ -59,7 +61,9 @@ export const CRITICAL_INDEXES: ReadonlyArray<{ collection: string; key: Record<s
   { collection: "financial_movements", key: { idempotencyKey: 1 } },
   { collection: "purchases", key: { code: 1 } },
   { collection: "purchases", key: { idempotencyKey: 1 } },
-  { collection: "deliveries", key: { code: 1 } }
+  { collection: "deliveries", key: { code: 1 } },
+  { collection: "expenses", key: { code: 1 } },
+  { collection: "financial_movements", key: { reversesMovementId: 1 } }
 ];
 
 export const VALIDATORS: ReadonlyArray<CollectionValidator> = [

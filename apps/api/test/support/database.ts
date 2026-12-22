@@ -27,7 +27,7 @@ export async function startTestDatabase(options: { migrate?: boolean; overrides?
       environment,
       async reset() {
         const database = requireDatabase();
-        for (const name of ["users", "sessions", "login_attempts", "audit_logs", "counters", "files", "uploads.files", "uploads.chunks", "brands", "categories", "products", "inventories", "inventory_movements", "suppliers", "customers", "orders", "payments", "financial_movements", "purchases", "deliveries"]) {
+        for (const name of ["users", "sessions", "login_attempts", "audit_logs", "counters", "files", "uploads.files", "uploads.chunks", "brands", "categories", "products", "inventories", "inventory_movements", "suppliers", "customers", "orders", "payments", "financial_movements", "purchases", "deliveries", "expenses"]) {
           await database.collection(name).deleteMany({});
         }
         await database.collection("settings").deleteMany({ version: { $gt: 1 } });

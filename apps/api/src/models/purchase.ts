@@ -31,6 +31,12 @@ export interface PurchaseRecord {
   proofFileIds: Types.ObjectId[];
   notes: string;
   cancellation: { reason: string; at: Date; by: Types.ObjectId | null } | null;
+  /** Pagos al proveedor registrados cuando ocurren (P-09); cada uno es un egreso en el libro. */
+  supplierPayments: Array<{
+    _id: Types.ObjectId; amountCents: bigint; paidAt: Date; method: string; reference: string | null;
+    proofFileIds: Types.ObjectId[]; status: "ACTIVE" | "VOIDED"; voidReason: string | null;
+    financialMovementId: Types.ObjectId; recordedBy: Types.ObjectId | null; createdAt: Date;
+  }>;
   idempotencyKey: string;
   createdBy: Types.ObjectId | null;
   createdAt: Date;
@@ -79,6 +85,21 @@ const purchaseSchema = new Schema<PurchaseRecord>({
   cancellation: {
     type: new Schema({ reason: String, at: Date, by: { type: Schema.Types.ObjectId, default: null } }, { _id: false, strict: "throw" }),
     default: null
+  },
+  supplierPayments: {
+    type: [new Schema({
+      amountCents: { type: Schema.Types.BigInt, required: true },
+      paidAt: { type: Date, required: true },
+      method: { type: String, required: true },
+      reference: { type: String, default: null },
+      proofFileIds: [{ type: Schema.Types.ObjectId }],
+      status: { type: String, enum: ["ACTIVE", "VOIDED"], required: true },
+      voidReason: { type: String, default: null },
+      financialMovementId: { type: Schema.Types.ObjectId, required: true },
+      recordedBy: { type: Schema.Types.ObjectId, default: null },
+      createdAt: { type: Date, required: true }
+    }, { strict: "throw" })],
+    default: []
   },
   idempotencyKey: { type: String, required: true, maxlength: 140 },
   createdBy: { type: Schema.Types.ObjectId, ref: "User", default: null }

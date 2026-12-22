@@ -6,8 +6,11 @@ import { noStore } from "../middleware/security-headers.js";
 import { createAuditRouter } from "./audit/audit.routes.js";
 import { createBrandsRouter, createCategoriesRouter, createProductsRouter } from "./catalog/catalog.routes.js";
 import { createCustomersRouter } from "./customers/customers.routes.js";
+import { createDashboardRouter, createReportsRouter } from "./dashboard/dashboard.routes.js";
 import { createDeliveriesRouter } from "./deliveries/deliveries.routes.js";
+import { createExpensesRouter } from "./expenses/expenses.routes.js";
 import { createFilesRouter } from "./files/files.routes.js";
+import { createFinanceRouter } from "./finance/finance.routes.js";
 import { createInventoryRouter } from "./inventory/inventory.routes.js";
 import { createOrdersRouter } from "./orders/orders.routes.js";
 import { createPaymentsRouter } from "./payments/payments.routes.js";
@@ -37,7 +40,11 @@ export function adminModules(): Array<{ path: string; router: Router }> {
     { path: "/orders", router: createOrdersRouter() },
     { path: "/payments", router: createPaymentsRouter() },
     { path: "/purchases", router: createPurchasesRouter() },
-    { path: "/deliveries", router: createDeliveriesRouter() }
+    { path: "/deliveries", router: createDeliveriesRouter() },
+    { path: "/expenses", router: createExpensesRouter() },
+    { path: "/finance", router: createFinanceRouter() },
+    { path: "/dashboard", router: createDashboardRouter() },
+    { path: "/reports", router: createReportsRouter() }
   ];
 }
 

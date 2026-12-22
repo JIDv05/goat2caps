@@ -91,6 +91,8 @@ export interface PurchaseView {
   proofs: Array<{ fileId: string; url: string }>;
   notes: string;
   cancellation: { reason: string; at: string; by: string | null } | null;
+  supplierPayments: import("./finance.js").SupplierPaymentView[];
+  supplierPaidCents: string;
   createdAt: string;
 }
 

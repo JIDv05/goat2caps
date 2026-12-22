@@ -267,7 +267,8 @@ async function toViews(purchases: PurchaseDoc[]): Promise<PurchaseView[]> {
   const orders = await OrderModel.find({ _id: { $in: orderIds } }).select("code customerSnapshot").lean();
   const orderById = new Map(orders.map((order) => [order._id.toString(), order]));
   const names = await userNames(purchases.flatMap((purchase) => [
-    ...purchase.etaHistory.map((entry) => entry.by), ...purchase.receipts.map((entry) => entry.by), purchase.cancellation?.by ?? null
+    ...purchase.etaHistory.map((entry) => entry.by), ...purchase.receipts.map((entry) => entry.by), purchase.cancellation?.by ?? null,
+    ...(purchase.supplierPayments ?? []).map((payment) => payment.recordedBy)
   ]));
   const nameOf = (id: Types.ObjectId | null) => (id ? names.get(id.toString()) ?? null : null);
   return purchases.map((purchase) => ({
@@ -300,6 +301,19 @@ async function toViews(purchases: PurchaseDoc[]): Promise<PurchaseView[]> {
     proofs: purchase.proofFileIds.map((fileId) => ({ fileId: fileId.toString(), url: `/api/admin/purchases/proofs/${fileId.toString()}` })),
     notes: purchase.notes,
     cancellation: purchase.cancellation ? { reason: purchase.cancellation.reason, at: purchase.cancellation.at.toISOString(), by: nameOf(purchase.cancellation.by) } : null,
+    supplierPayments: (purchase.supplierPayments ?? []).map((payment) => ({
+      id: payment._id.toString(),
+      amountCents: payment.amountCents.toString(),
+      paidAt: payment.paidAt.toISOString().slice(0, 10),
+      method: payment.method,
+      reference: payment.reference,
+      proofs: payment.proofFileIds.map((fileId) => ({ fileId: fileId.toString(), url: `/api/admin/purchases/proofs/${fileId.toString()}` })),
+      status: payment.status,
+      voidReason: payment.voidReason,
+      recordedBy: nameOf(payment.recordedBy),
+      createdAt: payment.createdAt.toISOString()
+    })),
+    supplierPaidCents: (purchase.supplierPayments ?? []).filter((payment) => payment.status === "ACTIVE").reduce((sum, payment) => sum + payment.amountCents, 0n).toString(),
     createdAt: purchase.createdAt.toISOString()
   }));
 }
