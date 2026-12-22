@@ -12,3 +12,6 @@ export * from "./product.js";
 export * from "./taxonomy.js";
 export * from "./customer.js";
 export * from "./supplier.js";
+export * from "./financial-movement.js";
+export * from "./order.js";
+export * from "./payment.js";

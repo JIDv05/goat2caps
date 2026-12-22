@@ -3,6 +3,10 @@ import { PERMISSIONS } from "@goat2caps/shared";
 import { AuditPage } from "./admin/features/audit/AuditPage.js";
 import { TaxonomyPage } from "./admin/features/catalog/TaxonomyPage.js";
 import { CustomersPage } from "./admin/features/customers/CustomersPage.js";
+import { NewOrderPage } from "./admin/features/orders/NewOrderPage.js";
+import { OrderDetailPage } from "./admin/features/orders/OrderDetailPage.js";
+import { OrdersPage } from "./admin/features/orders/OrdersPage.js";
+import { PaymentsPage } from "./admin/features/payments/PaymentsPage.js";
 import { SuppliersPage } from "./admin/features/suppliers/SuppliersPage.js";
 import { InventoryPage } from "./admin/features/inventory/InventoryPage.js";
 import { ProductFormPage } from "./admin/features/products/ProductFormPage.js";
@@ -29,6 +33,10 @@ export const routes = [
         element: <AdminShell />,
         children: [
           { index: true, element: <AdminHome /> },
+          { path: "pedidos", element: <RequirePermission permission={PERMISSIONS.ORDERS_READ}><OrdersPage /></RequirePermission> },
+          { path: "pedidos/nuevo", element: <RequirePermission permission={PERMISSIONS.ORDERS_WRITE}><NewOrderPage /></RequirePermission> },
+          { path: "pedidos/:id", element: <RequirePermission permission={PERMISSIONS.ORDERS_READ}><OrderDetailPage /></RequirePermission> },
+          { path: "pagos", element: <RequirePermission permission={PERMISSIONS.PAYMENTS_READ}><PaymentsPage /></RequirePermission> },
           { path: "productos", element: <RequirePermission permission={PERMISSIONS.CATALOG_READ}><ProductsPage /></RequirePermission> },
           { path: "productos/:id", element: <RequirePermission permission={PERMISSIONS.CATALOG_READ}><ProductFormPage /></RequirePermission> },
           { path: "inventario", element: <RequirePermission permission={PERMISSIONS.INVENTORY_READ}><InventoryPage /></RequirePermission> },

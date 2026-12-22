@@ -11,6 +11,8 @@ export interface NavItem {
  * no se muestran módulos sin implementar ni datos simulados.
  */
 export const ADMIN_NAV: NavItem[] = [
+  { to: "/admin/pedidos", label: "Pedidos", permission: PERMISSIONS.ORDERS_READ },
+  { to: "/admin/pagos", label: "Pagos", permission: PERMISSIONS.PAYMENTS_READ },
   { to: "/admin/productos", label: "Productos", permission: PERMISSIONS.CATALOG_READ },
   { to: "/admin/inventario", label: "Inventario", permission: PERMISSIONS.INVENTORY_READ },
   { to: "/admin/marcas", label: "Marcas", permission: PERMISSIONS.CATALOG_READ },

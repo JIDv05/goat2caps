@@ -8,6 +8,8 @@ import { createBrandsRouter, createCategoriesRouter, createProductsRouter } from
 import { createCustomersRouter } from "./customers/customers.routes.js";
 import { createFilesRouter } from "./files/files.routes.js";
 import { createInventoryRouter } from "./inventory/inventory.routes.js";
+import { createOrdersRouter } from "./orders/orders.routes.js";
+import { createPaymentsRouter } from "./payments/payments.routes.js";
 import { createRolesRouter } from "./roles/roles.routes.js";
 import { createSettingsRouter } from "./settings/settings.routes.js";
 import { createSuppliersRouter } from "./suppliers/suppliers.routes.js";
@@ -29,7 +31,9 @@ export function adminModules(): Array<{ path: string; router: Router }> {
     { path: "/products", router: createProductsRouter() },
     { path: "/inventory", router: createInventoryRouter() },
     { path: "/suppliers", router: createSuppliersRouter() },
-    { path: "/customers", router: createCustomersRouter() }
+    { path: "/customers", router: createCustomersRouter() },
+    { path: "/orders", router: createOrdersRouter() },
+    { path: "/payments", router: createPaymentsRouter() }
   ];
 }
 
