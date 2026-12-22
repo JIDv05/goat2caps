@@ -17,7 +17,7 @@ Moneda: lempira (L), importes en centavos enteros. Zona horaria: America/Tegucig
 | RN-04 | Cada pago es un registro independiente con tipo, monto, fecha, referencia, comprobante, estado y verificador. | Etapa 3 |
 | RN-05 | Un comprobante enviado no es un pago verificado. | Etapa 3 (permiso `payments:verify` ya existe) |
 | RN-06 | Tiempo de adquisición estimado de 7 días, editable; no es garantía. | Configuración (`defaultLeadTimeDays = 7`, editable) |
-| RN-07 | Política de pago de productos en stock: no definida. | `stockPaymentPolicy = null` (P-02) |
+| RN-07 | ~~Política de pago de productos en stock: no definida.~~ | Reemplazada por D-03 |
 | RN-08 | Cancelaciones negociadas; sin devolución ni retención automática; se conserva el movimiento original. | Etapa 3 |
 | RN-09 | Una adquisición no se marca recibida sin confirmación del administrador. | Etapa 3 |
 | RN-10 | Trazabilidad Producto → Pedido → Adquisición → Recepción. | Etapa 3 |
@@ -30,7 +30,8 @@ Moneda: lempira (L), importes en centavos enteros. Zona horaria: America/Tegucig
 | ID | Resuelve | Decisión | Efecto en el sistema |
 |---|---|---|---|
 | D-01 | P-01 | 2026-12-22: «en esta empresa no hay participantes, es uno solo». | El negocio opera con un único usuario (Administrador). El rol Participante se conserva sin permisos, como ya estaba (T-01): no se le asignan módulos y no se crean cuentas con él. El control de acceso por permisos se mantiene en el backend por seguridad (RN-11). |
-| D-02 | P-03b | 2026-12-22: un pedido puede mezclar productos en stock y por encargo. | Cada línea del pedido indica si sale del stock o se encarga al proveedor; las reglas de pago y adquisición se aplican según la línea. |
+| D-02 | P-03b | 2026-12-22: un pedido puede mezclar productos en stock y por encargo. | Cada línea del pedido indica si sale del stock o se encarga al proveedor; las reglas de adquisición se aplican según la línea. |
+| D-03 | P-02, P-02b | 2026-12-22: los productos en stock se pagan «igual que encargos». | Todo pedido, de stock, por encargo o mixto, lleva adelanto del 50 % del precio de venta y el saldo se cobra antes de coordinar la entrega o el envío. No se cierra ninguna entrega con saldo pendiente. Reemplaza RN-07 (política de stock no definida). |
 
 ## Decisiones técnicas de la Etapa 2 (revisables)
 

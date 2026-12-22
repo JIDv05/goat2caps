@@ -6,8 +6,8 @@
 | ID | Pregunta | Propuesta técnica (solo si el dueño la acepta) | Prioridad |
 |---|---|---|---|
 | ~~P-01~~ | ~~¿Qué puede hacer el rol Participante?~~ | **Resuelto (dueño, 2026-12-22): en la empresa no hay participantes, solo un usuario.** Ver D-01. | ✅ |
-| P-02 | **Política de pago de productos en stock**: ¿pago completo antes de entregar, adelanto de X %, o ninguno para reservar? | Configurable en `settings.stockPaymentPolicy`; hasta definirla, el administrador confirma manualmente | 🔴 |
-| P-02b | ¿La regla “no cerrar entrega con saldo pendiente” aplica también a ventas de stock? | Sí (aplicarla a toda entrega) | 🔴 |
+| ~~P-02~~ | ~~Política de pago de productos en stock~~ | **Resuelto (dueño, 2026-12-22): igual que los encargos.** Ver D-03. | ✅ |
+| ~~P-02b~~ | ~~¿La regla de saldo pendiente aplica también a ventas de stock?~~ | **Resuelto (dueño, 2026-12-22): igual que los encargos.** Ver D-03. | ✅ |
 | P-03 | Base y redondeo del 50 %: ¿sobre el precio de las gorras solamente o también envío? ¿Cómo se reparte un total con centavos impares? | Solo precio de los productos bajo pedido; adelanto = mitad redondeada hacia arriba al centavo | 🔴 |
 | ~~P-03b~~ | ~~¿Puede un pedido mezclar productos de stock y bajo pedido?~~ | **Resuelto (dueño, 2026-12-22): sí.** Ver D-02. | ✅ |
 | P-04 | ¿Se aceptan abonos parciales del adelanto/saldo? ¿Qué pasa con un sobrepago? | Permitir varios pagos; rechazar montos que excedan el saldo | 🔴 |
