@@ -18,7 +18,8 @@
     "test": "npm run test --workspace @goat2caps/shared --workspace @goat2caps/api --workspace @goat2caps/web",
     "db:migrate": "npm run build:api && node --env-file-if-exists=.env apps/api/dist/cli/migrate.js",
     "create-admin": "npm run build:api && node --env-file-if-exists=.env apps/api/dist/cli/create-admin.js",
-    "reset-admin": "npm run build:api && node --env-file-if-exists=.env apps/api/dist/cli/reset-admin.js"
+    "reset-admin": "npm run build:api && node --env-file-if-exists=.env apps/api/dist/cli/reset-admin.js",
+    "seed:catalog": "npm run build:api && node --env-file-if-exists=.env apps/api/dist/cli/seed-catalog.js"
   },
   "devDependencies": {
     "@types/node": "^22.15.30",

@@ -2,10 +2,12 @@
 
 Plataforma e-commerce y de gestión para la venta de gorras: tienda pública + panel administrativo.
 
-**Estado:** Etapa 2 (base del sistema). Ya funcionan: estructura del monorepo, MongoDB con
-migraciones, sesiones seguras, roles y permisos, auditoría, configuración versionada y el panel
-con Usuarios, Roles y permisos, Auditoría y Configuración. Catálogo, inventario, pedidos y pagos
-llegan en la Etapa 3; la tienda pública, en la Etapa 4.
+**Estado:** Etapa 3 en curso. Ya funcionan:
+- Base: monorepo, MongoDB con migraciones, sesiones seguras, roles y permisos, auditoría y configuración versionada.
+- Panel: Productos (con fotos y venta bajo pedido), Inventario (entradas, ajustes, historial), Marcas, Categorías,
+  Usuarios, Roles y permisos, Auditoría y Configuración.
+
+Siguen proveedores, clientes, pedidos, pagos, adquisiciones y entregas (Etapa 3) y la tienda pública (Etapa 4).
 
 ## Requisitos
 
@@ -20,6 +22,7 @@ npm ci
 cp .env.example .env              # completa MONGODB_URI (sin subir .env a Git)
 npm run db:migrate                # colecciones, validadores, índices, roles y configuración inicial
 npm run create-admin              # primer administrador (pide la contraseña sin mostrarla)
+npm run seed:catalog              # categorías y marcas iniciales (solo crea las que falten)
 npm run dev:api                   # API en http://127.0.0.1:3000
 npm run dev:web                   # web en http://127.0.0.1:5173 (panel en /admin)
 ```

@@ -1,7 +1,7 @@
 import { PERMISSION_VALUES, PARTICIPANT_DEFAULT_PERMISSIONS, SYSTEM_ROLE_KEYS } from "@goat2caps/shared";
 import type mongoose from "mongoose";
 import { INITIAL_SETTINGS, RoleModel, SettingModel } from "../models/index.js";
-import { CRITICAL_INDEXES, REGISTERED_MODELS, VALIDATORS } from "./registry.js";
+import { CRITICAL_INDEXES, REGISTERED_MODELS, UPLOADS_BUCKET, VALIDATORS } from "./registry.js";
 
 type Database = NonNullable<typeof mongoose.connection.db>;
 
@@ -36,6 +36,9 @@ export async function migrateDatabase(database: Database): Promise<void> {
   for (const model of REGISTERED_MODELS) {
     await model.createIndexes();
   }
+  // Índices estándar de GridFS: así la API no necesita crearlos al subir el primer archivo.
+  await database.collection(`${UPLOADS_BUCKET}.files`).createIndex({ filename: 1, uploadDate: 1 });
+  await database.collection(`${UPLOADS_BUCKET}.chunks`).createIndex({ files_id: 1, n: 1 }, { unique: true });
   await seedSystemRoles();
   await seedInitialSettings();
   await assertDatabaseReady(database);

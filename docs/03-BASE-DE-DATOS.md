@@ -100,7 +100,6 @@ Datos iniciales (script `seed-catalog`, idempotente): categorías *New Era, Gorr
 | photos | [{fileId, alt, sortOrder}] | ≤ 10 |
 | published | bool | visible en tienda |
 | featured | bool | portada |
-| stockSaleEnabled | bool | se puede vender desde existencias |
 | onDemand | { enabled: bool, leadTimeDays: int (1–120, default desde settings = 7), defaultSupplierId?: ObjectId, referenceCostCents?: long } | configuración “bajo pedido” |
 | attributes | { color?, material?, closure?, fit? } | libres y opcionales; **no** son variantes (P-06) |
 | active | bool | archivado lógico |
@@ -108,7 +107,7 @@ Datos iniciales (script `seed-catalog`, idempotente): categorías *New Era, Gorr
 Índices: `{code:1}` único; `{slug:1}` único; `{published:1, active:1, brandId:1, priceCents:1}`; `{published:1, categoryIds:1, priceCents:1}`; `{published:1, featured:1}`; `{published:1, createdAt:-1}`; índice de texto en `searchText` (o Atlas Search más adelante).
 
 **Disponibilidad derivada (no se guarda como texto libre)**:
-- `IN_STOCK` si `stockSaleEnabled` y `inventory.available > 0`;
+- `IN_STOCK` si `inventory.available > 0`;
 - `ON_DEMAND` si no hay stock disponible y `onDemand.enabled`;
 - `UNAVAILABLE` en otro caso.
 Un mismo producto puede tener stock **y** aceptar encargos: la ficha muestra ambos (“Disponible ya” y “También bajo pedido · ~N días”). Publicar ≠ tener unidades.
@@ -120,7 +119,7 @@ Un mismo producto puede tener stock **y** aceptar encargos: la ficha muestra amb
 | variantId | ObjectId? | siempre `null` hasta definir variantes |
 | available | int ≥ 0 | unidades libres para vender |
 | reserved | int ≥ 0 | apartadas para pedidos confirmados (stock o encargos recibidos) |
-| onHand | int | = available + reserved (validado en `$jsonSchema`/servicio) |
+| onHand | — | **derivado** (available + reserved); no se guarda, así nunca puede desincronizarse |
 | lowStockThreshold | int? | P-21 |
 | version | int | |
 Índices: `{productId:1, variantId:1}` único; `{available:1}`.
@@ -311,7 +310,7 @@ Trazabilidad exigida **Producto → Pedido → Adquisición → Recepción**: `O
 | INT-10 | Pagos verificados/rechazados son inmutables | filtro por estado |
 | INT-11 | `refunded + retained = advancePaid` en la resolución de cancelación | servicio + `$jsonSchema` |
 | INT-12 | Suma de pagos verificados no puede superar el total sin confirmación explícita (sobrepago: P-04) | servicio |
-| INT-13 | `onHand = available + reserved`, ninguno negativo | `$jsonSchema` |
+| INT-13 | `available` y `reserved` nunca negativos (`onHand` es derivado) | `$jsonSchema` + filtro condicional |
 
 ## 7. Validación en tres capas
 1. **HTTP**: Zod de `shared` (`.strict()`, montos como texto decimal → centavos).

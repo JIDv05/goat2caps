@@ -5,3 +5,8 @@ export * from "./role.js";
 export * from "./session.js";
 export * from "./setting.js";
 export * from "./user.js";
+export * from "./file.js";
+export * from "./inventory.js";
+export * from "./inventory-movement.js";
+export * from "./product.js";
+export * from "./taxonomy.js";

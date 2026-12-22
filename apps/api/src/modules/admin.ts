@@ -4,6 +4,9 @@ import { createAuthentication, requirePasswordChangeComplete } from "../middlewa
 import { createCsrfProtection } from "../middleware/csrf.js";
 import { noStore } from "../middleware/security-headers.js";
 import { createAuditRouter } from "./audit/audit.routes.js";
+import { createBrandsRouter, createCategoriesRouter, createProductsRouter } from "./catalog/catalog.routes.js";
+import { createFilesRouter } from "./files/files.routes.js";
+import { createInventoryRouter } from "./inventory/inventory.routes.js";
 import { createRolesRouter } from "./roles/roles.routes.js";
 import { createSettingsRouter } from "./settings/settings.routes.js";
 import { createUsersRouter } from "./users/users.routes.js";
@@ -17,7 +20,12 @@ export function adminModules(): Array<{ path: string; router: Router }> {
     { path: "/users", router: createUsersRouter() },
     { path: "/roles", router: createRolesRouter() },
     { path: "/settings", router: createSettingsRouter() },
-    { path: "/audit", router: createAuditRouter() }
+    { path: "/audit", router: createAuditRouter() },
+    { path: "/files", router: createFilesRouter() },
+    { path: "/brands", router: createBrandsRouter() },
+    { path: "/categories", router: createCategoriesRouter() },
+    { path: "/products", router: createProductsRouter() },
+    { path: "/inventory", router: createInventoryRouter() }
   ];
 }
 

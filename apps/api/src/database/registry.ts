@@ -1,5 +1,8 @@
 import type { Model } from "mongoose";
-import { AuditLogModel, CounterModel, LoginAttemptModel, RoleModel, SessionModel, SettingModel, UserModel } from "../models/index.js";
+import {
+  AuditLogModel, BrandModel, CategoryModel, CounterModel, FileModel, InventoryModel, InventoryMovementModel,
+  LoginAttemptModel, ProductModel, RoleModel, SessionModel, SettingModel, UserModel
+} from "../models/index.js";
 
 /**
  * Registro central de colecciones: qué modelos existen, qué índices únicos son críticos y qué
@@ -13,10 +16,16 @@ export interface CollectionValidator {
   schema: Record<string, unknown>;
 }
 
-// Modelos de la Etapa 2. Las etapas siguientes añaden los suyos aquí.
+// Cada etapa añade aquí sus modelos.
 export const REGISTERED_MODELS: ReadonlyArray<Model<any>> = [
-  RoleModel, UserModel, SessionModel, LoginAttemptModel, CounterModel, SettingModel, AuditLogModel
+  // Etapa 2: identidad, configuración y auditoría
+  RoleModel, UserModel, SessionModel, LoginAttemptModel, CounterModel, SettingModel, AuditLogModel,
+  // Etapa 3: archivos, catálogo e inventario
+  FileModel, BrandModel, CategoryModel, ProductModel, InventoryModel, InventoryMovementModel
 ];
+
+/** Bucket de GridFS para los bytes de archivos (los metadatos están en `files`). */
+export const UPLOADS_BUCKET = "uploads";
 
 /** Índices sin los cuales la API no debe arrancar (unicidad, TTL de sesiones). */
 export const CRITICAL_INDEXES: ReadonlyArray<{ collection: string; key: Record<string, 1 | -1> }> = [
@@ -25,7 +34,13 @@ export const CRITICAL_INDEXES: ReadonlyArray<{ collection: string; key: Record<s
   { collection: "sessions", key: { tokenHash: 1 } },
   { collection: "sessions", key: { expiresAt: 1 } },
   { collection: "login_attempts", key: { keyHash: 1, bucketStart: 1 } },
-  { collection: "settings", key: { version: 1 } }
+  { collection: "settings", key: { version: 1 } },
+  { collection: "brands", key: { nameKey: 1 } },
+  { collection: "categories", key: { nameKey: 1 } },
+  { collection: "products", key: { code: 1 } },
+  { collection: "products", key: { slug: 1 } },
+  { collection: "inventories", key: { productId: 1, variantId: 1 } },
+  { collection: "inventory_movements", key: { idempotencyKey: 1 } }
 ];
 
 export const VALIDATORS: ReadonlyArray<CollectionValidator> = [
@@ -69,6 +84,47 @@ export const VALIDATORS: ReadonlyArray<CollectionValidator> = [
         passwordHash: { bsonType: "string", pattern: "^scrypt\\$v1\\$" },
         roleId: { bsonType: "objectId" },
         active: { bsonType: "bool" }
+      }
+    }
+  },
+  {
+    collection: "products",
+    title: "G2CProductV1",
+    schema: {
+      bsonType: "object",
+      required: ["code", "slug", "name", "brandId", "categoryIds", "priceCents", "published", "active"],
+      properties: {
+        code: { bsonType: "string", pattern: "^PRD-[0-9]{6,}$" },
+        priceCents: { bsonType: "long", minimum: 1 },
+        brandId: { bsonType: "objectId" },
+        categoryIds: { bsonType: "array", minItems: 1, maxItems: 5, items: { bsonType: "objectId" } }
+      }
+    }
+  },
+  {
+    collection: "inventories",
+    title: "G2CInventoryV1",
+    schema: {
+      bsonType: "object",
+      required: ["productId", "available", "reserved"],
+      properties: {
+        productId: { bsonType: "objectId" },
+        available: { bsonType: ["int", "long", "double"], minimum: 0 },
+        reserved: { bsonType: ["int", "long", "double"], minimum: 0 }
+      }
+    }
+  },
+  {
+    collection: "inventory_movements",
+    title: "G2CInventoryMovementV1",
+    schema: {
+      bsonType: "object",
+      required: ["productId", "type", "quantity", "availableBefore", "availableAfter", "reservedBefore", "reservedAfter", "idempotencyKey"],
+      properties: {
+        type: { enum: ["ENTRY", "PURCHASE_RECEIPT", "RESERVE", "RELEASE", "SALE_OUT", "ADJUSTMENT_IN", "ADJUSTMENT_OUT"] },
+        quantity: { bsonType: ["int", "long", "double"], minimum: 1 },
+        availableAfter: { bsonType: ["int", "long", "double"], minimum: 0 },
+        reservedAfter: { bsonType: ["int", "long", "double"], minimum: 0 }
       }
     }
   }
