@@ -2,6 +2,7 @@
 
 > Fuente de verdad. El código y las pruebas citan estos identificadores.
 > **RN-xx**: regla del dueño (no se cambia sin su decisión). **P-xx**: pendiente (ver `06-PENDIENTES.md`).
+> **D-xx**: decisión del dueño que resuelve un pendiente (fecha y respuesta textual).
 > **T-xx**: decisión técnica tomada en la implementación; no es una regla comercial y puede revisarse.
 
 Moneda: lempira (L), importes en centavos enteros. Zona horaria: America/Tegucigalpa; fechas en UTC.
@@ -16,13 +17,24 @@ Moneda: lempira (L), importes en centavos enteros. Zona horaria: America/Tegucig
 | RN-04 | Cada pago es un registro independiente con tipo, monto, fecha, referencia, comprobante, estado y verificador. | Etapa 3 |
 | RN-05 | Un comprobante enviado no es un pago verificado. | Etapa 3 (permiso `payments:verify` ya existe) |
 | RN-06 | Tiempo de adquisición estimado de 7 días, editable; no es garantía. | Configuración (`defaultLeadTimeDays = 7`, editable) |
-| RN-07 | Política de pago de productos en stock: no definida. | `stockPaymentPolicy = null` (P-02) |
+| RN-07 | ~~Política de pago de productos en stock: no definida.~~ | Reemplazada por D-03 |
 | RN-08 | Cancelaciones negociadas; sin devolución ni retención automática; se conserva el movimiento original. | Etapa 3 |
 | RN-09 | Una adquisición no se marca recibida sin confirmación del administrador. | Etapa 3 |
 | RN-10 | Trazabilidad Producto → Pedido → Adquisición → Recepción. | Etapa 3 |
 | RN-11 | Roles iniciales: Administrador y Participante. Permisos centralizados en el backend. | Implementado |
 | RN-12 | Categorías y marcas administrables sin tocar código. | Implementado (Marcas, Categorías; `npm run seed:catalog` crea las iniciales) |
 | RN-13 | El número de WhatsApp se configura, no se escribe en los componentes. | Implementado (Configuración + `VITE_WHATSAPP_NUMBER` de respaldo) |
+
+## Decisiones del dueño
+
+| ID | Resuelve | Decisión | Efecto en el sistema |
+|---|---|---|---|
+| D-01 | P-01 | 2026-12-22: «en esta empresa no hay participantes, es uno solo». | El negocio opera con un único usuario (Administrador). El rol Participante se conserva sin permisos, como ya estaba (T-01): no se le asignan módulos y no se crean cuentas con él. El control de acceso por permisos se mantiene en el backend por seguridad (RN-11). |
+| D-02 | P-03b | 2026-12-22: un pedido puede mezclar productos en stock y por encargo. | Cada línea del pedido indica si sale del stock o se encarga al proveedor; las reglas de adquisición se aplican según la línea. |
+| D-03 | P-02, P-02b | 2026-12-22: los productos en stock se pagan «igual que encargos». | Todo pedido, de stock, por encargo o mixto, lleva adelanto del 50 % del precio de venta y el saldo se cobra antes de coordinar la entrega o el envío. No se cierra ninguna entrega con saldo pendiente. Reemplaza RN-07 (política de stock no definida). |
+| D-04 | P-03 | 2026-12-22: el 50 % se calcula «solo [sobre] las gorras». | Adelanto = 50 % de la suma de los precios de venta de los productos del pedido. El envío no entra en la base del adelanto. |
+| D-05 | P-04 | 2026-12-22: «sí, varios abonos». | El adelanto y el saldo pueden pagarse en varias transferencias. Cada abono es un pago independiente con su comprobante y su verificación. El pedido se confirma cuando la suma de abonos **verificados** alcanza el adelanto, y se libera para entrega cuando alcanza el total. |
+| D-06 | P-08 | 2026-12-22: el envío nacional lo paga el cliente, «en el saldo». | El costo del envío nacional se suma al total del pedido y se cobra con el saldo, antes de despachar. No entra en la base del 50 % (D-04). Ejemplo: gorras L 1,200 + envío L 150 → adelanto L 600, saldo L 750, total L 1,350. |
 
 ## Decisiones técnicas de la Etapa 2 (revisables)
 
@@ -61,3 +73,9 @@ Moneda: lempira (L), importes en centavos enteros. Zona horaria: America/Tegucig
 | T-21 | P-13 sigue abierto: un teléfono repetido **no** se rechaza ni se acepta en silencio. El sistema muestra a qué cliente pertenece y el administrador confirma si es otra persona. |
 | T-22 | Departamento: lista oficial de los 18 departamentos de Honduras; municipio en texto libre (P-26). |
 
+## Decisiones técnicas de pedidos y pagos (revisables)
+
+| ID | Decisión |
+|---|---|
+| T-23 | Si el 50 % de un total da medio centavo (p. ej. L 1,199.99), el adelanto se redondea **hacia arriba** al centavo y el saldo es el resto, así adelanto + saldo = total exacto. Con precios en lempiras enteras o en .50 no hay redondeo. |
+| T-24 | Un abono que haría superar el total del pedido se rechaza con un aviso del saldo pendiente exacto. Si el cliente pagó de más, la diferencia se registra como devolución manual. |
